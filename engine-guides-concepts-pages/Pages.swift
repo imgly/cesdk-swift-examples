@@ -8,10 +8,8 @@ func pages(engine: Engine) async throws {
   let scene = try engine.scene.create(sceneLayout: .verticalStack)
 
   // Configure spacing between pages
-  let stacks = try engine.block.find(byType: .stack)
-  let stack = stacks[0]
-  try engine.block.setFloat(stack, property: "stack/spacing", value: 20)
-  try engine.block.setBool(stack, property: "stack/spacingInScreenspace", value: true)
+  try engine.block.setFloat(scene, property: "scene/pageSpacing", value: 20)
+  try engine.block.setBool(scene, property: "scene/pageSpacingInScreenspace", value: true)
   // highlight-pages-createScene
 
   // highlight-pages-setDimensions
@@ -25,13 +23,13 @@ func pages(engine: Engine) async throws {
   let firstPage = try engine.block.create(.page)
   try engine.block.setWidth(firstPage, value: 800)
   try engine.block.setHeight(firstPage, value: 600)
-  try engine.block.appendChild(to: stack, child: firstPage)
+  try engine.block.appendChild(to: scene, child: firstPage)
 
   // Create the second page with the same dimensions
   let secondPage = try engine.block.create(.page)
   try engine.block.setWidth(secondPage, value: 800)
   try engine.block.setHeight(secondPage, value: 600)
-  try engine.block.appendChild(to: stack, child: secondPage)
+  try engine.block.appendChild(to: scene, child: secondPage)
   // highlight-pages-createPages
 
   // Resolve sample assets against the bundled assets base URL.

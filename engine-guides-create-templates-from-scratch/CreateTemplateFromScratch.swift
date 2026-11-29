@@ -109,7 +109,7 @@ func createTemplateFromScratch(engine: Engine) async throws {
   // highlight-createTemplateFromScratch-addGraphic
 
   // highlight-createTemplateFromScratch-configurePlaceholder
-  let placeholderFill = try engine.block.getFill(imageBlock)
+  guard let placeholderFill = try engine.block.getFill(imageBlock) else { return }
   if try engine.block.supportsPlaceholderBehavior(placeholderFill) {
     try engine.block.setPlaceholderBehaviorEnabled(placeholderFill, enabled: true)
   }

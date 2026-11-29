@@ -15,7 +15,7 @@ func createSceneFromImageURL(engine: Engine) async throws {
   // highlight-findByType-url
 
   // highlight-check-fill-url
-  let pageFill = try engine.block.getFill(page)
+  guard let pageFill = try engine.block.getFill(page) else { return }
   let isImageFill = try engine.block.getType(pageFill) == FillType.image.rawValue
   print("Page is filled with an image: \(isImageFill)")
   // highlight-check-fill-url

@@ -43,9 +43,9 @@ func editAnimations(engine: Engine) async throws {
   // highlight-setup
 
   // highlight-editAnimations-retrieveAnimations
-  let inAnimation = try engine.block.getInAnimation(block)
-  let outAnimation = try engine.block.getOutAnimation(block)
-  let loopAnimation = try engine.block.getLoopAnimation(block)
+  guard let inAnimation = try engine.block.getInAnimation(block) else { return }
+  guard let outAnimation = try engine.block.getOutAnimation(block) else { return }
+  guard let loopAnimation = try engine.block.getLoopAnimation(block) else { return }
   let inType = try engine.block.getType(inAnimation)
   let outType = try engine.block.getType(outAnimation)
   // highlight-editAnimations-retrieveAnimations
@@ -76,7 +76,7 @@ func editAnimations(engine: Engine) async throws {
   // highlight-editAnimations-adjustProperties
 
   // highlight-editAnimations-replaceAnimation
-  let currentIn = try engine.block.getInAnimation(block)
+  guard let currentIn = try engine.block.getInAnimation(block) else { return }
   try engine.block.destroy(currentIn)
   let zoomAnimation = try engine.block.createAnimation(.zoom)
   try engine.block.setInAnimation(block, animation: zoomAnimation)
@@ -85,7 +85,7 @@ func editAnimations(engine: Engine) async throws {
   // highlight-editAnimations-replaceAnimation
 
   // highlight-editAnimations-removeAnimation
-  let currentLoop = try engine.block.getLoopAnimation(block)
+  guard let currentLoop = try engine.block.getLoopAnimation(block) else { return }
   try engine.block.destroy(currentLoop)
   // highlight-editAnimations-removeAnimation
 

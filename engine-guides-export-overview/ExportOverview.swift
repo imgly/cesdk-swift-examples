@@ -122,7 +122,7 @@ func exportOverview(engine: Engine) async throws {
   // highlight-exportOverview-video
 
   // highlight-exportOverview-audio
-  let audioStream = try await engine.block.exportAudio(audioBlock, mimeType: .wav)
+  let audioStream = try await engine.block.exportAudio(audioBlock, mimeType: .wav) // or .mp4Audio, .mp3
   for try await event in audioStream {
     if case let .finished(audio) = event {
       try audio.write(to: exportsDirectory.appendingPathComponent("design.wav"))

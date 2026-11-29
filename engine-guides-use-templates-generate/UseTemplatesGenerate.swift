@@ -97,8 +97,7 @@ func useTemplatesGenerate(engine: Engine) async throws {
 
   // highlight-generate-updateImage
   // Swap an image placeholder's source by updating its fill's image URI.
-  if let imageBlock = engine.block.find(byName: "Image").first {
-    let fill = try engine.block.getFill(imageBlock)
+  if let imageBlock = engine.block.find(byName: "Image").first, let fill = try engine.block.getFill(imageBlock) {
     try engine.block.setURL(
       fill,
       property: "fill/image/imageFileURI",

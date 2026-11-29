@@ -84,4 +84,17 @@ func exportForPrinting(engine: Engine) async throws {
   let sizedPdf = try await engine.block.export(page, mimeType: .pdf, options: sizedOptions)
   try sizedPdf.write(to: exportsDirectory.appendingPathComponent("design.a4.pdf"))
   // highlight-exportForPrinting-targetSize
+
+  // highlight-exportForPrinting-documentInfo
+  // Empty values keep the defaults: the block name as Title and IMG.LY as Creator.
+  let documentInfoOptions = ExportOptions(
+    pdfTitle: "Spring Flyer",
+    pdfCreator: "My Print App",
+    pdfAuthor: "Jane Doe",
+    pdfSubject: "Flyer for the spring sale",
+    pdfKeywords: "flyer, spring, sale",
+  )
+  let documentInfoPdf = try await engine.block.export(page, mimeType: .pdf, options: documentInfoOptions)
+  try documentInfoPdf.write(to: exportsDirectory.appendingPathComponent("design.document-info.pdf"))
+  // highlight-exportForPrinting-documentInfo
 }

@@ -4,7 +4,8 @@ import IMGLYEngine
 @MainActor
 func modifyingScenes(engine: Engine) async throws {
   // highlight-create-scene
-  let scene = try engine.scene.create(sceneLayout: .verticalStack)
+  let scene = try engine.scene.create()
+  try engine.scene.setAutoLayout(.vertical)
   // highlight-create-scene
 
   // highlight-create-page
@@ -31,8 +32,8 @@ func modifyingScenes(engine: Engine) async throws {
 
   try engine.scene.setDesignUnit(.mm)
 
-  let layout = try engine.scene.getLayout()
-  print("Layout: \(layout)")
+  let layout = try engine.scene.getAutoLayout()
+  print("Layout: \(String(describing: layout))")
   // highlight-scene-properties
 
   // highlight-frame-rate-and-markers

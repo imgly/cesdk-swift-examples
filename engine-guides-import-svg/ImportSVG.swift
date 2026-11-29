@@ -38,7 +38,7 @@ func importSVG(engine: Engine) throws {
   print(badgeType == DesignBlockType.group.rawValue) // true
   let children = try engine.block.getChildren(badge)
   for child in children {
-    let shape = try engine.block.getShape(child)
+    guard let shape = try engine.block.getShape(child) else { continue }
     let shapeType = try engine.block.getType(shape)
     print(shapeType == ShapeType.vectorPath.rawValue) // true
   }
@@ -65,7 +65,7 @@ func importSVG(engine: Engine) throws {
   // highlight-importSVG-editShapes
   let star = children[1]
   let line = children[2]
-  let starFill = try engine.block.getFill(star)
+  guard let starFill = try engine.block.getFill(star) else { return }
   try engine.block.setColor(
     starFill,
     property: "fill/color/value",

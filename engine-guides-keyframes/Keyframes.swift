@@ -22,8 +22,8 @@ func keyframes(engine: Engine) async throws {
   try engine.block.setDuration(block, duration: 5)
 
   // The fill and the shape own their properties and their keyframes
-  let fill = try engine.block.getFill(block)
-  let shape = try engine.block.getShape(block)
+  guard let fill = try engine.block.getFill(block) else { return }
+  guard let shape = try engine.block.getShape(block) else { return }
   // highlight-keyframes-createBlock
 
   // highlight-keyframes-checkAnimatable
@@ -235,4 +235,84 @@ func keyframes(engine: Engine) async throws {
     print(error.catalogCode == .blockTransformParentCycle) // true
   }
   // highlight-keyframes-transformParent
+
+  let baseURL = try engine.guidesBaseURL
+
+  // highlight-keyframes-videoClip
+  // A 16:9 clip that shows a 9:16 video
+  let clip = try engine.block.create(.graphic)
+  try engine.block.setShape(clip, shape: engine.block.createShape(.rect))
+  let videoFill = try engine.block.createFill(.video)
+  try engine.block.setURL(
+    videoFill,
+    property: "fill/video/fileURI",
+    value: baseURL.appendingPathComponent(
+      "ly.img.video/videos/pexels-drone-footage-of-a-surfer-barrelling-a-wave-12715991.mp4",
+    ),
+  )
+  try engine.block.setFill(clip, fill: videoFill)
+  try engine.block.setWidth(clip, value: 320)
+  try engine.block.setHeight(clip, value: 180)
+  try engine.block.setPositionX(clip, value: 1580)
+  try engine.block.setPositionY(clip, value: 220)
+  try engine.block.appendChild(to: page, child: clip)
+  try engine.block.setDuration(clip, duration: 5)
+
+  // The keyframes can follow the video only once it is loaded
+  try await engine.block.forceLoadAVResource(videoFill)
+  // Crop keeps the crop that Cover gave the video, so keyframes can move it
+  try engine.block.setContentFillMode(clip, mode: .crop)
+  // highlight-keyframes-videoClip
+
+  // highlight-keyframes-timeBase
+  // The clock switches only on a block with keyframes, so start the crop
+  // track with one keyframe that holds the current crop
+  let startY = try engine.block.getCropTranslationY(clip)
+  try engine.block.setKeyframes(clip, property: "crop/translationY", keyframes: [
+    Keyframe(time: 0, value: .float(startY)),
+  ])
+  try engine.block.setKeyframeTimeBase(clip, timeBase: .media)
+  print(try engine.block.getKeyframeTimeBase(clip) == .media) // true
+  // highlight-keyframes-timeBase
+
+  // highlight-keyframes-timeConversion
+  // The keyframe time that the clip shows halfway through its playback
+  let keyframeTime = try engine.block.getKeyframeTimeAt(clip, time: 0.5)
+  let videoDuration = try engine.block.getAVResourceTotalDuration(videoFill)
+  print(Double(keyframeTime) * videoDuration) // About 2.5, a second of the video
+
+  // The playback time, from 0 to 1, that shows this keyframe time
+  print(try engine.block.getTimeOfKeyframe(clip, keyframeTime: keyframeTime)) // About 0.5
+  // highlight-keyframes-timeConversion
+
+  // highlight-keyframes-cropPanFormula
+  // Cover fits the video to the frame's width, so crop/scaleX is 1 and
+  // crop/scaleY is about 3.16: the video is 3.16 frames tall
+  let scaleY = try engine.block.getCropScaleY(clip)
+
+  // The crop translation that puts `focus`, from 0 to 1 across the video,
+  // in the center of the frame. The clamp keeps the frame covered.
+  func centerOn(_ focus: Float, scale: Float) -> Float {
+    min(0, max(1 - scale, 0.5 - focus * scale))
+  }
+  // highlight-keyframes-cropPanFormula
+
+  // highlight-keyframes-cropPanTracking
+  // Tracking data: 30 focus points per second. Here, a subject moves from
+  // the top to the bottom of the video in its first 5 seconds.
+  let tracking: [(second: Double, y: Float)] = (0 ... 150).map { frame in
+    let progress = Float(frame) / 150
+    return (second: Double(frame) / 30, y: 0.1 + 0.8 * progress)
+  }
+
+  // Keep every 10th point, which gives 3 keyframes per second
+  let panKeyframes = stride(from: 0, to: tracking.count, by: 10).map { index in
+    Keyframe(
+      time: Float(tracking[index].second / videoDuration),
+      value: .float(centerOn(tracking[index].y, scale: scaleY)),
+    )
+  }
+  try engine.block.setKeyframes(clip, property: "crop/translationY", keyframes: panKeyframes)
+  print(try engine.block.getKeyframes(clip, property: "crop/translationY").count) // 16
+  // highlight-keyframes-cropPanTracking
 }

@@ -364,9 +364,7 @@ private extension BlockAPI {
       return
     }
 
-    let videoFill = try getFill(id)
-
-    guard try getType(videoFill) == FillType.video.rawValue else {
+    guard let videoFill = try getFill(id), try getType(videoFill) == FillType.video.rawValue else {
       return
     }
 

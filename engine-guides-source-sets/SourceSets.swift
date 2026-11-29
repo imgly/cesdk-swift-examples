@@ -77,8 +77,8 @@ func sourceSets(engine: Engine) async throws {
     meta: assetWithSourceSet.meta,
     context: AssetContext(sourceID: "my-dynamic-images"),
   )
-  if let appliedBlock = try await engine.asset.defaultApplyAsset(assetResult: assetResult) {
-    let appliedFill = try engine.block.getFill(appliedBlock)
+  if let appliedBlock = try await engine.asset.defaultApplyAsset(assetResult: assetResult),
+     let appliedFill = try engine.block.getFill(appliedBlock) {
     let appliedSources = try engine.block.getSourceSet(appliedFill, property: "fill/image/sourceSet")
     print("Applied block fill has \(appliedSources.count) sources")
   }

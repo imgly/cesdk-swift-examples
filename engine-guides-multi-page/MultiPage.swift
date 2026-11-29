@@ -4,18 +4,15 @@ import IMGLYEngine
 @MainActor
 func multiPage(engine: Engine) async throws {
   // highlight-multiPage-createScene
-  // Create a scene with HorizontalStack layout
-  try engine.scene.create(sceneLayout: .horizontalStack)
-
-  // Get the stack container
-  let stacks = try engine.block.find(byType: .stack)
-  let stack = stacks[0]
+  // Create a scene that arranges its pages from left to right
+  let scene = try engine.scene.create()
+  try engine.scene.setAutoLayout(.horizontal)
 
   // Create the first page
   let firstPage = try engine.block.create(.page)
   try engine.block.setWidth(firstPage, value: 800)
   try engine.block.setHeight(firstPage, value: 600)
-  try engine.block.appendChild(to: stack, child: firstPage)
+  try engine.block.appendChild(to: scene, child: firstPage)
   // highlight-multiPage-createScene
 
   // Resolve sample assets against the engine's configured base URL.
@@ -23,8 +20,8 @@ func multiPage(engine: Engine) async throws {
 
   // highlight-multiPage-stackSpacing
   // Add spacing between pages (20 pixels in screen space)
-  try engine.block.setFloat(stack, property: "stack/spacing", value: 20)
-  try engine.block.setBool(stack, property: "stack/spacingInScreenspace", value: true)
+  try engine.block.setFloat(scene, property: "scene/pageSpacing", value: 20)
+  try engine.block.setBool(scene, property: "scene/pageSpacingInScreenspace", value: true)
   // highlight-multiPage-stackSpacing
 
   // Add content to the first page
@@ -49,7 +46,7 @@ func multiPage(engine: Engine) async throws {
   let secondPage = try engine.block.create(.page)
   try engine.block.setWidth(secondPage, value: 800)
   try engine.block.setHeight(secondPage, value: 600)
-  try engine.block.appendChild(to: stack, child: secondPage)
+  try engine.block.appendChild(to: scene, child: secondPage)
 
   // Add a different image to the second page
   let imageBlock2 = try engine.block.create(.graphic)

@@ -17,7 +17,7 @@ func textAutoSize(engine: Engine) async throws {
   try engine.block.setWidth(background, value: 800)
   try engine.block.setHeight(background, value: 600)
   try engine.block.setFill(background, fill: engine.block.createFill(.color))
-  let backgroundFill = try engine.block.getFill(background)
+  guard let backgroundFill = try engine.block.getFill(background) else { return }
   try engine.block.setColor(
     backgroundFill,
     property: "fill/color/value",

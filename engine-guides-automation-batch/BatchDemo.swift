@@ -64,9 +64,8 @@ func applyVariables(_ engine: Engine, values: [String: String]) throws {
 @MainActor
 func replaceNamedImage(_ engine: Engine, blockName: String, bundledFileName: String) throws {
   guard let fileURL = Bundle.main.url(forResource: bundledFileName, withExtension: nil) else { return }
-  if let block = engine.block.find(byName: blockName).first {
+  if let block = engine.block.find(byName: blockName).first, let fill = try engine.block.getFill(block) {
     // Update the block's image fill via its fileURI
-    let fill = try engine.block.getFill(block)
     try engine.block.setString(fill, property: "fill/image/fileURI", value: fileURL.absoluteString)
     try engine.block.setFill(block, fill: fill)
   }

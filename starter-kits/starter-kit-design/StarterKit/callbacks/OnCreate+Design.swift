@@ -117,8 +117,8 @@ public extension DesignEditorConfiguration {
 
   /// Configures stack layout, clears selection, and enables page carousel.
   static let defaultPostCreateScene: OnCreate.Callback = { engine in
-    if let stack = try engine.block.find(byType: .stack).first {
-      try engine.block.setEnum(stack, property: "stack/axis", value: "Horizontal")
+    if try engine.scene.getAutoLayout() != nil {
+      try engine.scene.setAutoLayout(.horizontal)
     }
 
     try engine.block.findAllSelected().forEach {

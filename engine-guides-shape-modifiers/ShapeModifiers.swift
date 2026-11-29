@@ -39,7 +39,7 @@ func shapeModifiers(engine: Engine) async throws {
   let outline = try addGraphic(.star, x: 120, y: 360, width: 360, height: 360, color: orange)
 
   // Modifiers belong to the shape block, not to the graphic block
-  let outlineShape = try engine.block.getShape(outline)
+  guard let outlineShape = try engine.block.getShape(outline) else { return }
   print(try engine.block.supportsModifiers(outlineShape)) // true
   print(try engine.block.supportsModifiers(outline)) // false
 
@@ -87,7 +87,7 @@ func shapeModifiers(engine: Engine) async throws {
   try engine.block.setFloat(repeater, property: "modifier/repeater/endOpacity", value: 0.1)
   // "Above" draws each copy on top of the copy before it
   try engine.block.setEnum(repeater, property: "modifier/repeater/composite", value: "Above")
-  try engine.block.appendModifier(engine.block.getShape(bar), modifierID: repeater)
+  try engine.block.appendModifier(engine.block.getShape(bar)!, modifierID: repeater)
   // highlight-shapeModifiers-repeater
 
   // highlight-shapeModifiers-animateRepeater
@@ -101,7 +101,7 @@ func shapeModifiers(engine: Engine) async throws {
   // highlight-shapeModifiers-order
   let purple = Color.rgba(r: 0.5, g: 0.2, b: 0.9, a: 1)
   let badge = try addGraphic(.rect, x: 1000, y: 360, width: 360, height: 360, color: purple)
-  let badgeShape = try engine.block.getShape(badge)
+  guard let badgeShape = try engine.block.getShape(badge) else { return }
 
   // Smooth peaks and valleys, 6 per side, 12 units from the path
   let zigzag = try engine.block.createModifier(.zigzag)
@@ -119,7 +119,7 @@ func shapeModifiers(engine: Engine) async throws {
   // highlight-shapeModifiers-geometry
   let teal = Color.rgba(r: 0, g: 0.6, b: 0.6, a: 1)
   let flower = try addGraphic(.star, x: 1440, y: 360, width: 360, height: 360, color: teal)
-  let flowerShape = try engine.block.getShape(flower)
+  guard let flowerShape = try engine.block.getShape(flower) else { return }
 
   // A negative amount bloats: it pushes the vertices away from the center
   let puckerBloat = try engine.block.createModifier(.puckerBloat)

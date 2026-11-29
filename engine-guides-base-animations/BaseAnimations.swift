@@ -41,7 +41,9 @@ func baseAnimations(engine: Engine) async throws {
 
   // highlight-baseAnim-entrance
   let fadeIn = try engine.block.createAnimation(.fade)
-  try engine.block.destroy(engine.block.getInAnimation(block))
+  if let previousIn = try engine.block.getInAnimation(block) {
+    try engine.block.destroy(previousIn)
+  }
   try engine.block.setInAnimation(block, animation: fadeIn)
   try engine.block.setDuration(fadeIn, duration: 0.8)
   try engine.block.setEnum(fadeIn, property: "animationEasing", value: "EaseOut")
@@ -70,9 +72,9 @@ func baseAnimations(engine: Engine) async throws {
   let currentIn = try engine.block.getInAnimation(block)
   let currentLoop = try engine.block.getLoopAnimation(block)
   let currentOut = try engine.block.getOutAnimation(block)
-  print("Animation IDs — In: \(currentIn), Loop: \(currentLoop), Out: \(currentOut)")
+  print("Has animations — In: \(currentIn != nil), Loop: \(currentLoop != nil), Out: \(currentOut != nil)")
 
-  if engine.block.isValid(currentLoop) {
+  if let currentLoop {
     try engine.block.destroy(currentLoop)
   }
   let squeeze = try engine.block.createAnimation(.squeezeLoop)

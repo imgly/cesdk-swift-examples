@@ -94,7 +94,7 @@ private func buildReactionSceneManually(engine: Engine, result: CameraResult) as
   // highlight-record-reaction-custom-build-scene
 
   // highlight-record-reaction-custom-sync-duration
-  let baseFill = try engine.block.getFill(baseVideoBlock)
+  guard let baseFill = try engine.block.getFill(baseVideoBlock) else { return }
   try await engine.block.forceLoadAVResource(baseFill)
   let baseDurationSeconds = try engine.block.getAVResourceTotalDuration(baseFill)
 

@@ -191,7 +191,7 @@ func createShapes(engine: Engine) async throws {
   try engine.block.destroy(imageBlock)
 
   // highlight-createShapes-retrieveShape
-  let currentShape = try engine.block.getShape(rectangleBlock)
+  guard let currentShape = try engine.block.getShape(rectangleBlock) else { return }
   let currentShapeType = try engine.block.getType(currentShape)
   print("Current shape type:", currentShapeType)
   // highlight-createShapes-retrieveShape
@@ -202,7 +202,9 @@ func createShapes(engine: Engine) async throws {
   try engine.block.setShape(swapBlock, shape: oldShape)
 
   let newShape = try engine.block.createShape(.ellipse)
-  try engine.block.destroy(try engine.block.getShape(swapBlock))
+  if let previousShape = try engine.block.getShape(swapBlock) {
+    try engine.block.destroy(previousShape)
+  }
   try engine.block.setShape(swapBlock, shape: newShape)
   // highlight-createShapes-replaceShape
   try engine.block.destroy(swapBlock)
@@ -222,7 +224,9 @@ func createShapes(engine: Engine) async throws {
 
   // Swap the shape, keep the same fill.
   let replacementShape = try engine.block.createShape(.rect)
-  try engine.block.destroy(try engine.block.getShape(independentBlock))
+  if let previousShape = try engine.block.getShape(independentBlock) {
+    try engine.block.destroy(previousShape)
+  }
   try engine.block.setShape(independentBlock, shape: replacementShape)
 
   // Swap the fill, keep the rectangular shape.
@@ -232,7 +236,9 @@ func createShapes(engine: Engine) async throws {
     property: "fill/color/value",
     color: .rgba(r: 0.0, g: 0.0, b: 1.0),
   )
-  try engine.block.destroy(try engine.block.getFill(independentBlock))
+  if let previousFill = try engine.block.getFill(independentBlock) {
+    try engine.block.destroy(previousFill)
+  }
   try engine.block.setFill(independentBlock, fill: replacementFill)
   // highlight-createShapes-independence
   try engine.block.destroy(independentBlock)
