@@ -39,7 +39,7 @@ func fillsVideo(engine: Engine) async throws {
   // highlight-fillsVideo-createVideoFill
 
   // highlight-fillsVideo-getCurrentFill
-  let currentFill = try engine.block.getFill(block)
+  guard let currentFill = try engine.block.getFill(block) else { return }
   let fillType = try engine.block.getType(currentFill)
   print("Fill type: \(fillType)")
   // highlight-fillsVideo-getCurrentFill

@@ -152,7 +152,7 @@ func insertQRCode(engine: Engine) async throws {
     .appendingPathExtension("png")
   try updatedPng.write(to: updatedFileURL)
 
-  let fill = try engine.block.getFill(qrBlock)
+  guard let fill = try engine.block.getFill(qrBlock) else { return }
   try engine.block.setURL(fill, property: "fill/image/imageFileURI", value: updatedFileURL)
   try engine.block.setMetadata(qrBlock, key: "qr/url", value: updatedURL)
   // highlight-qr-update

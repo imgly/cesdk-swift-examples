@@ -86,7 +86,7 @@ func dynamicContent(engine: Engine) async throws {
 
   // highlight-dynamicContent-placeholders
   // Enable placeholder behavior on the image fill
-  let fill = try engine.block.getFill(heroImage)
+  guard let fill = try engine.block.getFill(heroImage) else { return }
   if try engine.block.supportsPlaceholderBehavior(fill) {
     try engine.block.setPlaceholderBehaviorEnabled(fill, enabled: true)
   }

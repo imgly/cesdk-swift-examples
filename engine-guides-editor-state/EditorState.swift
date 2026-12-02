@@ -71,7 +71,6 @@ func editorState(engine: Engine) async throws {
   // Get the cursor type to display the appropriate cursor
   let cursorType = engine.editor.getCursorType()
   print("Cursor type: \(cursorType)")
-  // Returns: .arrow, .move, .moveNotPermitted, .resize, .rotate, or .text
   // highlight-editorState-cursorType
 
   // highlight-editorState-cursorRotation

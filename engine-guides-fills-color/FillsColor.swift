@@ -42,7 +42,7 @@ func fillsColor(engine: Engine) async throws {
   // highlight-fillsColor-setRgb
 
   // highlight-fillsColor-getFill
-  let currentFill = try engine.block.getFill(block)
+  guard let currentFill = try engine.block.getFill(block) else { return }
   let fillType = try engine.block.getType(currentFill)
   print("Fill type:", fillType)
   // highlight-fillsColor-getFill

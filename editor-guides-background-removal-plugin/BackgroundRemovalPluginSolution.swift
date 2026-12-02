@@ -26,7 +26,9 @@ struct BackgroundRemovalPluginSolution: View {
                 let imageFill = try engine.block.createFill(.image)
                 try engine.block.setURL(imageFill, property: "fill/image/imageFileURI", value: imageURL)
                 try engine.block.setFill(page, fill: imageFill)
-                try engine.block.destroy(colorFill)
+                if let colorFill {
+                  try engine.block.destroy(colorFill)
+                }
               },
             )(engine)
           }

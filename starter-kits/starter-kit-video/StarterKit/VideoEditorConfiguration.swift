@@ -18,6 +18,17 @@ public final class VideoEditorConfiguration: EditorConfiguration {
     1
   }
 
+  // highlight-starter-kit-layout
+  /// The layout of the editor. The SDK default is `.stacked`; this kit uses `.sideBySide`, which puts the timeline
+  /// beside the canvas on a wide editor, such as an iPhone or an iPad in landscape. A phone and an iPad in portrait
+  /// stay stacked. Return `.stacked` to keep the timeline below the canvas everywhere. The optional layout menu in
+  /// `VideoEditorStarterKit` sets the layout with `builder.layout(_:)`, which wins over this one.
+  override public var layout: EditorLayout? {
+    .sideBySide
+  }
+
+  // highlight-starter-kit-layout
+
   /// The asset library configuration.
   ///
   /// Includes video and audio categories for the video editor.

@@ -73,8 +73,8 @@ func variableBindings(engine: Engine) async throws -> VariableBindingsResult {
   try engine.block.setPositionX(card, value: 40)
   try engine.block.setPositionY(card, value: 40)
   try engine.block.appendChild(to: page, child: card)
-  let cardFill = try engine.block.getFill(card)
-  let cardShape = try engine.block.getShape(card)
+  let cardFill = try engine.block.getFill(card)!
+  let cardShape = try engine.block.getShape(card)!
 
   // An image with an image fill
   let image = try engine.block.create(.graphic)

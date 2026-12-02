@@ -14,7 +14,7 @@ func stroke(engine: Engine) async throws {
   let block = try engine.block.create(.graphic)
   try engine.block.setShape(block, shape: engine.block.createShape(.rect))
   try engine.block.setFill(block, fill: engine.block.createFill(.color))
-  let fill = try engine.block.getFill(block)
+  guard let fill = try engine.block.getFill(block) else { return }
   try engine.block.setColor(fill, property: "fill/color/value", color: .rgba(r: 0.9, g: 0.9, b: 0.9, a: 1.0))
   try engine.block.setWidth(block, value: 400)
   try engine.block.setHeight(block, value: 300)

@@ -37,7 +37,7 @@ func editStickers(engine: Engine) async throws {
   try engine.block.appendChild(to: page, child: sticker)
 
   // highlight-editStickers-replaceImage
-  let fill = try engine.block.getFill(sticker)
+  guard let fill = try engine.block.getFill(sticker) else { return }
   try engine.block.setURL(
     fill,
     property: "fill/image/imageFileURI",

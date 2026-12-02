@@ -117,8 +117,8 @@ public extension PostcardEditorConfiguration {
 
   /// Configures postcard-specific layout and permission behavior.
   static let defaultPostCreateScene: OnCreate.Callback = { engine in
-    if let stack = try engine.block.find(byType: .stack).first {
-      try engine.block.setEnum(stack, property: "stack/axis", value: "Horizontal")
+    if try engine.scene.getAutoLayout() != nil {
+      try engine.scene.setAutoLayout(.horizontal)
     }
 
     try engine.editor.setGlobalScope(key: "editor/add", value: .defer)

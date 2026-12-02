@@ -17,7 +17,7 @@ func useTemplatesProgrammatically(engine: Engine) async throws {
   try engine.block.setHeight(page, value: 600)
 
   // Light gray page background.
-  let pageFill = try engine.block.getFill(page)
+  guard let pageFill = try engine.block.getFill(page) else { return }
   try engine.block.setColor(pageFill, property: "fill/color/value", color: .rgba(r: 0.95, g: 0.95, b: 0.95, a: 1))
 
   // Define the variables before any text references them.

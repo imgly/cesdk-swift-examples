@@ -170,8 +170,7 @@ private func findUnfilledPlaceholders(engine: Engine) throws -> [ValidationIssue
 
 @MainActor
 private func isPlaceholderFilled(engine: Engine, _ blockID: DesignBlockID) throws -> Bool {
-  let fillID = try engine.block.getFill(blockID)
-  guard engine.block.isValid(fillID) else { return false }
+  guard let fillID = try engine.block.getFill(blockID), engine.block.isValid(fillID) else { return false }
 
   // Empty `fill/image/imageFileURI` means the image placeholder has not been filled.
   if try engine.block.getType(fillID) == FillType.image.rawValue {

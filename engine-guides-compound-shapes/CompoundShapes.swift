@@ -61,10 +61,15 @@ func compoundShapes(engine: Engine) async throws {
   try engine.block.insertSubshape(compound, subshapeID: dot, index: 1)
   print(try engine.block.getSubshapes(compound)) // [circle, dot, diamond]
 
+  // Put a star in the place of the dot
+  let star = try engine.block.createShape(.star)
+  try engine.block.replaceSubshape(dot, newSubshapeID: star)
+  try engine.block.destroy(dot)
+
   // Removing a subshape does not destroy it
   try engine.block.removeSubshape(compound, index: 1)
-  print(engine.block.isValid(dot)) // true
-  try engine.block.destroy(dot)
+  print(engine.block.isValid(star)) // true
+  try engine.block.destroy(star)
   // highlight-compoundShapes-reorder
 
   // highlight-compoundShapes-fillRule
@@ -107,6 +112,27 @@ func compoundShapes(engine: Engine) async throws {
   ])
   // highlight-compoundShapes-animateSubshape
 
+  // highlight-compoundShapes-editSubshape
+  // Select the badge and let the selection handles move, resize and rotate
+  // the diamond. The badge stays in place.
+  try engine.block.setActiveSubshape(badge, subshapeID: diamond)
+  print(try engine.block.getActiveSubshape(badge) as Any) // diamond
+
+  // Edit the whole badge again
+  try engine.block.setActiveSubshape(badge, subshapeID: nil)
+  // highlight-compoundShapes-editSubshape
+
+  // highlight-compoundShapes-editSubshapePoints
+  // Edit the points of the diamond
+  try engine.block.setActiveSubshape(badge, subshapeID: diamond)
+  engine.editor.setEditMode(.vector)
+  print(engine.editor.getEditMode()) // vector
+
+  // Edit the whole badge with the handles again
+  engine.editor.setEditMode(.transform)
+  try engine.block.setActiveSubshape(badge, subshapeID: nil)
+  // highlight-compoundShapes-editSubshapePoints
+
   // highlight-compoundShapes-errors
   let line = try engine.block.createShape(.line)
   do {
@@ -121,4 +147,11 @@ func compoundShapes(engine: Engine) async throws {
   let png = try await engine.block.export(page, mimeType: .png)
   print("Exported \(png.count) bytes")
   // highlight-compoundShapes-export
+
+  // highlight-compoundShapes-combination
+  print(try engine.block.isCombination(squares)) // true
+  print(try engine.block.isCombination(squaresCompound)) // false
+  try engine.block.flattenCombination(squares)
+  print(try engine.block.isCombination(squares)) // false
+  // highlight-compoundShapes-combination
 }

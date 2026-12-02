@@ -88,9 +88,9 @@ func createAnimations(engine: Engine) async throws {
   let currentIn = try engine.block.getInAnimation(block)
   let currentOut = try engine.block.getOutAnimation(block)
   let currentLoop = try engine.block.getLoopAnimation(block)
-  print("Animation IDs — In: \(currentIn), Out: \(currentOut), Loop: \(currentLoop)")
+  print("Has animations — In: \(currentIn != nil), Out: \(currentOut != nil), Loop: \(currentLoop != nil)")
 
-  if engine.block.isValid(currentIn) {
+  if let currentIn {
     try engine.block.destroy(currentIn)
     let zoomIn = try engine.block.createAnimation(.zoom)
     try engine.block.setInAnimation(block, animation: zoomIn)
@@ -99,8 +99,7 @@ func createAnimations(engine: Engine) async throws {
   // highlight-createAnimations-manageLifecycle
 
   // highlight-createAnimations-replaceMemoryLeaks
-  let currentAnimation = try engine.block.getInAnimation(block)
-  if engine.block.isValid(currentAnimation) {
+  if let currentAnimation = try engine.block.getInAnimation(block) {
     try engine.block.destroy(currentAnimation)
   }
   let newAnimation = try engine.block.createAnimation(.fade)

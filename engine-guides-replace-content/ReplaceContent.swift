@@ -71,8 +71,8 @@ func replaceContent(engine: Engine) async throws {
   // highlight-replaceContent-findAllPlaceholders
 
   // highlight-replaceContent-queryState
-  if let imageBlock = engine.block.find(byName: "product-image").first {
-    let fill = try engine.block.getFill(imageBlock)
+  if let imageBlock = engine.block.find(byName: "product-image").first,
+     let fill = try engine.block.getFill(imageBlock) {
     if try engine.block.supportsPlaceholderBehavior(fill) {
       let enabled = try engine.block.isPlaceholderEnabled(imageBlock)
       print("product-image placeholder enabled:", enabled)
@@ -98,8 +98,8 @@ func replaceContent(engine: Engine) async throws {
 
   // highlight-replaceContent-replaceImage
   // Swap an image placeholder's source by updating its fill's image URI.
-  if let imageBlock = engine.block.find(byName: "product-image").first {
-    let fill = try engine.block.getFill(imageBlock)
+  if let imageBlock = engine.block.find(byName: "product-image").first,
+     let fill = try engine.block.getFill(imageBlock) {
     try engine.block.setURL(
       fill,
       property: "fill/image/imageFileURI",
@@ -129,8 +129,9 @@ func replaceContent(engine: Engine) async throws {
     if let subtitle = record["subtitle"], let subtitleBlock = engine.block.find(byName: "subtitle").first {
       try engine.block.replaceText(subtitleBlock, text: subtitle)
     }
-    if let imagePath = record["image"], let imageBlock = engine.block.find(byName: "product-image").first {
-      let fill = try engine.block.getFill(imageBlock)
+    if let imagePath = record["image"],
+       let imageBlock = engine.block.find(byName: "product-image").first,
+       let fill = try engine.block.getFill(imageBlock) {
       try engine.block.setURL(
         fill,
         property: "fill/image/imageFileURI",

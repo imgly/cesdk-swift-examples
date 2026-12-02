@@ -35,7 +35,7 @@ func trim(engine: Engine) async throws {
 
   // highlight-trim-sourceDuration
   let videoBlock = try await makeVideoBlock()
-  let videoFill = try engine.block.getFill(videoBlock)
+  guard let videoFill = try engine.block.getFill(videoBlock) else { return }
   let sourceDuration = try engine.block.getAVResourceTotalDuration(videoFill)
   print("Source media duration: \(sourceDuration)s")
   // highlight-trim-sourceDuration
@@ -58,7 +58,7 @@ func trim(engine: Engine) async throws {
 
   // highlight-trim-withDuration
   let durationBlock = try await makeVideoBlock()
-  let durationFill = try engine.block.getFill(durationBlock)
+  guard let durationFill = try engine.block.getFill(durationBlock) else { return }
   try engine.block.setLooping(durationFill, looping: false)
   try engine.block.setTrimOffset(durationFill, offset: 3.0)
   try engine.block.setTrimLength(durationFill, length: 5.0)
@@ -69,7 +69,7 @@ func trim(engine: Engine) async throws {
 
   // highlight-trim-withLooping
   let loopBlock = try await makeVideoBlock()
-  let loopFill = try engine.block.getFill(loopBlock)
+  guard let loopFill = try engine.block.getFill(loopBlock) else { return }
   try engine.block.setLooping(loopFill, looping: true)
   try engine.block.setTrimOffset(loopFill, offset: 5.0)
   try engine.block.setTrimLength(loopFill, length: 3.0)
@@ -79,7 +79,7 @@ func trim(engine: Engine) async throws {
 
   // highlight-trim-frameAccurate
   let frameBlock = try await makeVideoBlock()
-  let frameFill = try engine.block.getFill(frameBlock)
+  guard let frameFill = try engine.block.getFill(frameBlock) else { return }
   // Supply the frame rate from your media pipeline; iOS does not expose
   // source frame rate through the Engine API.
   let knownFrameRate = 30.0
@@ -91,7 +91,7 @@ func trim(engine: Engine) async throws {
 
   // highlight-trim-batchVideos
   let trimmableFills = try engine.block.find(byType: .graphic)
-    .map { try engine.block.getFill($0) }
+    .compactMap { try engine.block.getFill($0) }
     .filter { try engine.block.supportsTrim($0) }
   for fill in trimmableFills {
     try await engine.block.forceLoadAVResource(fill)

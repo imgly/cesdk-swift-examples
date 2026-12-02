@@ -4,28 +4,24 @@ import IMGLYEngine
 @MainActor
 func layout(engine: Engine) async throws {
   // highlight-layout-verticalStack
-  // Create a scene with VerticalStack layout. Pages appended to the stack
-  // container are arranged top-to-bottom automatically.
-  try engine.scene.create(sceneLayout: .verticalStack)
-
-  // Get the stack container that was created with the scene.
-  let stacks = try engine.block.find(byType: .stack)
-  let stack = stacks[0]
+  // Create a scene that arranges its pages from top to bottom.
+  let scene = try engine.scene.create()
+  try engine.scene.setAutoLayout(.vertical)
 
   // Create two pages that will stack vertically.
   let page1 = try engine.block.create(.page)
   try engine.block.setWidth(page1, value: 400)
   try engine.block.setHeight(page1, value: 300)
-  try engine.block.appendChild(to: stack, child: page1)
+  try engine.block.appendChild(to: scene, child: page1)
 
   let page2 = try engine.block.create(.page)
   try engine.block.setWidth(page2, value: 400)
   try engine.block.setHeight(page2, value: 300)
-  try engine.block.appendChild(to: stack, child: page2)
+  try engine.block.appendChild(to: scene, child: page2)
 
   // Configure spacing between stacked pages.
-  try engine.block.setFloat(stack, property: "stack/spacing", value: 20)
-  try engine.block.setBool(stack, property: "stack/spacingInScreenspace", value: true)
+  try engine.block.setFloat(scene, property: "scene/pageSpacing", value: 20)
+  try engine.block.setBool(scene, property: "scene/pageSpacingInScreenspace", value: true)
   // highlight-layout-verticalStack
 
   // Resolve sample assets against the bundled asset base URL.
@@ -68,21 +64,21 @@ func layout(engine: Engine) async throws {
   // highlight-layout-addBlocks
 
   // highlight-layout-horizontalStack
-  // Switch to a horizontal stack. Existing pages reposition left-to-right.
-  try engine.scene.setLayout(.horizontalStack)
+  // Arrange the pages from left to right. Existing pages move to their new positions.
+  try engine.scene.setAutoLayout(.horizontal)
 
   // Verify the layout type.
-  let currentLayout = try engine.scene.getLayout()
-  print("Current layout:", currentLayout)
+  let currentLayout = try engine.scene.getAutoLayout()
+  print("Current layout:", String(describing: currentLayout))
   // highlight-layout-horizontalStack
 
   // highlight-layout-addPage
-  // Append a new page to the existing stack. It snaps to the end with the
+  // Append a new page to the scene. It goes to the end with the
   // configured spacing.
   let page3 = try engine.block.create(.page)
   try engine.block.setWidth(page3, value: 400)
   try engine.block.setHeight(page3, value: 300)
-  try engine.block.appendChild(to: stack, child: page3)
+  try engine.block.appendChild(to: scene, child: page3)
 
   // Add content to the new page.
   let block3 = try engine.block.create(.graphic)
@@ -104,27 +100,27 @@ func layout(engine: Engine) async throws {
 
   // highlight-layout-reorder
   // Move page3 to the first position using insertChild.
-  try engine.block.insertChild(into: stack, child: page3, at: 0)
+  try engine.block.insertChild(into: scene, child: page3, at: 0)
 
   // Verify the new order.
-  let pageOrder = try engine.block.getChildren(stack)
+  let pageOrder = try engine.scene.getPages()
   print("Page order after reordering:", pageOrder)
   // highlight-layout-reorder
 
   // highlight-layout-spacing
   // Update the spacing between stacked pages.
-  try engine.block.setFloat(stack, property: "stack/spacing", value: 40)
+  try engine.block.setFloat(scene, property: "scene/pageSpacing", value: 40)
 
   // Verify the spacing value.
-  let updatedSpacing = try engine.block.getFloat(stack, property: "stack/spacing")
+  let updatedSpacing = try engine.block.getFloat(scene, property: "scene/pageSpacing")
   print("Updated spacing:", updatedSpacing)
   // highlight-layout-spacing
 
   // highlight-layout-freeLayout
-  // Switch back to a free layout to position pages manually.
-  try engine.scene.setLayout(.free)
+  // Switch back to free placement to position pages manually.
+  try engine.scene.setAutoLayout(nil)
 
-  // Position a page directly — stacks no longer manage placement.
+  // Position a page directly; the scene no longer arranges it.
   let pages = try engine.block.find(byType: .page)
   let page = pages[0]
   try engine.block.setPositionX(page, value: 100)

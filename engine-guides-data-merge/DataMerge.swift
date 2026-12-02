@@ -69,8 +69,8 @@ func dataMerge(engine: Engine) async throws {
 
   // highlight-update-placeholder
   // Find a placeholder block by its semantic name and swap its image content
-  if let foundPhotoBlock = engine.block.find(byName: "profile-photo").first {
-    let fill = try engine.block.getFill(foundPhotoBlock)
+  if let foundPhotoBlock = engine.block.find(byName: "profile-photo").first,
+     let fill = try engine.block.getFill(foundPhotoBlock) {
     try engine.block.setURL(
       fill,
       property: "fill/image/imageFileURI",

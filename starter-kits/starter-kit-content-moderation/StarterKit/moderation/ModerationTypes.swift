@@ -224,7 +224,7 @@ public struct ModerationThresholds: Sendable {
   /// Family-friendly platforms.
   public static let strict = ModerationThresholds(failed: 0.5, warning: 0.2)
   /// General audience (default).
-  public static let moderate = ModerationThresholds(failed: 0.8, warning: 0.4)
+  public static let moderate = ModerationThresholds(failed: 0.8, warning: 0.3)
   /// Adult-only platforms.
   public static let relaxed = ModerationThresholds(failed: 0.95, warning: 0.7)
 

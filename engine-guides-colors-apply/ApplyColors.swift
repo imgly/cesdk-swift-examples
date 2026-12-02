@@ -30,7 +30,7 @@ func applyColors(engine: Engine) async throws {
   // highlight-applyColors-defineSpot
 
   // highlight-applyColors-applyFill
-  let fill = try engine.block.getFill(block)
+  guard let fill = try engine.block.getFill(block) else { return }
   try engine.block.setColor(fill, property: "fill/color/value", color: rgbaBlue)
   // highlight-applyColors-applyFill
 

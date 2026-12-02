@@ -180,6 +180,11 @@ struct Showcases: View {
           title: "Postcard Editor",
           subtitle: "Complete postcard editor inline implementation showing all setup code.",
         )
+        Showcase(
+          view: PhotobookEditorStarterKit(),
+          title: "Photobook Editor",
+          subtitle: "Complete photobook editor inline implementation showing all setup code.",
+        )
       }
     }.showcaseMode(.navigationLink)
     Section(title: "Documentation Editor Examples") {
@@ -206,6 +211,7 @@ struct Showcases: View {
         Showcase(view: CanvasMenuEditorSolution(), title: "Configuration: Canvas Menu")
         Showcase(view: CanvasMenuItemEditorSolution(), title: "Configuration: Canvas Menu Item")
         Showcase(view: VideoTimelineEditorSolution(), title: "Configuration: Video Timeline")
+        Showcase(view: EditorLayoutEditorSolution(), title: "Configuration: Editor Layout")
         Showcase(view: AddButtonEditorSolution(), title: "UI Extensions: Add a New Button")
         Showcase(view: AssetLibraryPanelSolution(), title: "UI Extensions: Asset Library")
         Showcase(
