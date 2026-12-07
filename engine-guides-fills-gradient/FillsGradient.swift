@@ -409,7 +409,7 @@ func fillsGradient(engine: Engine) async throws {
   try engine.block.setFill(inspectBlock, fill: inspectFill)
 
   // highlight-fillsGradient-getFill
-  let currentFill = try engine.block.getFill(inspectBlock)
+  guard let currentFill = try engine.block.getFill(inspectBlock) else { return }
   let fillType = try engine.block.getType(currentFill)
   print("Fill type:", fillType)
   // highlight-fillsGradient-getFill

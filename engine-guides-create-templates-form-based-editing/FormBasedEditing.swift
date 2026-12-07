@@ -95,7 +95,7 @@ func formBasedEditing(engine: Engine) async throws {
   // highlight-formBasedEditing-getFill
   // Read a placeholder's current image so the form can preview it.
   guard let placeholder = placeholders.first else { return }
-  let fill = try engine.block.getFill(placeholder)
+  guard let fill = try engine.block.getFill(placeholder) else { return }
   let currentImageURL = try engine.block.getURL(fill, property: "fill/image/imageFileURI")
   print("Current placeholder image:", currentImageURL.lastPathComponent)
   // highlight-formBasedEditing-getFill

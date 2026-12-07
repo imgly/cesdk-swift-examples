@@ -17,6 +17,11 @@ extension VideoModerationEditorConfiguration {
   static func onExportHandler(_ moderation: VideoModerationStore) -> OnExport.Handler {
     { engine, eventHandler, existing in
       // highlight-starter-kit-on-export-validation
+      // Applies the video duration constraints before moderation: `nil` shows the minimum duration alert, and
+      // nothing exports.
+      guard try OnExport.videoExportDuration(engine, eventHandler) != nil else {
+        return
+      }
       if let reason = VideoModerationExportAlert.Reason.current(store: moderation, engine: engine) {
         eventHandler.send(.openSheet(style: .default(), content: {
           VideoModerationExportAlert(
@@ -47,12 +52,16 @@ extension VideoModerationEditorConfiguration {
     }
   }
 
-  /// Exports the current page as MP4 and opens the system share sheet.
+  /// Exports the current page as MP4, cut to the video duration constraints, and opens the system share sheet.
   @MainActor
   private static func exportVideo(engine: Engine, eventHandler: any EditorEventHandler) async throws {
     // highlight-starter-kit-on-export
     guard let page = try engine.scene.getCurrentPage() else {
       throw EditorError("No page was found.")
+    }
+    // Read again here: the page can change, such as by Undo, while the moderation alert is open.
+    guard let duration = try OnExport.videoExportDuration(engine, eventHandler) else {
+      return
     }
     eventHandler.send(.exportProgress(.relative(0)))
     let mimeType: MIMEType = .mp4
@@ -60,7 +69,7 @@ extension VideoModerationEditorConfiguration {
     let stream = try await engine.block.exportVideo(
       page,
       mimeType: mimeType,
-      options: VideoExportOptions(videoBitrate: .auto),
+      options: VideoExportOptions(videoBitrate: .auto, duration: duration),
     ) { _ in }
 
     var lastReportedProgress = 0

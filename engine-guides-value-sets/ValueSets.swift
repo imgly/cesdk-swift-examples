@@ -40,7 +40,7 @@ func valueSets(engine: Engine) async throws -> ValueSetsResult {
   try engine.block.setPositionX(card, value: 40)
   try engine.block.setPositionY(card, value: 40)
   try engine.block.appendChild(to: page, child: card)
-  let cardFill = try engine.block.getFill(card)
+  let cardFill = try engine.block.getFill(card)!
   try engine.block.setVariableBinding(cardFill, property: "fill/color/value", key: "accent")
 
   let text = try engine.block.create(.text)

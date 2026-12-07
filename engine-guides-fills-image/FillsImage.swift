@@ -38,7 +38,7 @@ func fillsImage(engine: Engine) async throws {
   // highlight-fillsImage-createImageFill
 
   // highlight-fillsImage-getCurrentFill
-  let currentFill = try engine.block.getFill(block)
+  guard let currentFill = try engine.block.getFill(block) else { return }
   let fillType = try engine.block.getType(currentFill)
   print("Fill type: \(fillType)")
   // highlight-fillsImage-getCurrentFill

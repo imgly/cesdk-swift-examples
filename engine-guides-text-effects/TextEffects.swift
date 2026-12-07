@@ -16,7 +16,7 @@ func textEffects(engine: Engine) async throws {
   let background = try engine.block.create(.graphic)
   try engine.block.setShape(background, shape: engine.block.createShape(.rect))
   try engine.block.setFill(background, fill: engine.block.createFill(.color))
-  let backgroundFill = try engine.block.getFill(background)
+  guard let backgroundFill = try engine.block.getFill(background) else { return }
   try engine.block.setColor(
     backgroundFill,
     property: "fill/color/value",

@@ -58,6 +58,16 @@ func exportToWebm(engine: Engine) async throws {
   }
   // highlight-exportToWebm-codecs
 
+  // highlight-exportToWebm-av1Mode
+  let av1Options = VideoExportOptions(videoCodec: .av1, av1EncodingMode: .quality)
+  let av1Stream = try await engine.block.exportVideo(page, mimeType: .webm, options: av1Options)
+  for try await event in av1Stream {
+    if case let .finished(video: blob) = event {
+      try blob.write(to: exportsDirectory.appendingPathComponent("video-av1.webm"))
+    }
+  }
+  // highlight-exportToWebm-av1Mode
+
   // highlight-exportToWebm-alpha
   // Shrink the video and hide the page background, so the area around the video is transparent.
   try engine.block.setFillEnabled(page, enabled: false)

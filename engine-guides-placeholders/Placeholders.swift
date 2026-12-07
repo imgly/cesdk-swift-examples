@@ -51,7 +51,7 @@ func placeholders(engine: Engine) async throws {
   try engine.block.appendChild(to: page, child: featuredImage)
 
   // highlight-placeholders-checkSupport
-  let imageFill = try engine.block.getFill(imagePlaceholder)
+  guard let imageFill = try engine.block.getFill(imagePlaceholder) else { return }
   let supportsBehavior = try engine.block.supportsPlaceholderBehavior(imageFill)
   let supportsControls = try engine.block.supportsPlaceholderControls(imagePlaceholder)
   print("Image fill supports placeholder behavior:", supportsBehavior) // true
@@ -79,7 +79,7 @@ func placeholders(engine: Engine) async throws {
   // highlight-placeholders-enableAdopterMode
 
   // highlight-placeholders-fullConfiguration
-  let featuredFill = try engine.block.getFill(featuredImage)
+  guard let featuredFill = try engine.block.getFill(featuredImage) else { return }
   if try engine.block.supportsPlaceholderBehavior(featuredFill) {
     try engine.block.setPlaceholderBehaviorEnabled(featuredFill, enabled: true)
   }

@@ -137,7 +137,7 @@ func addRedactionBox(engine: Engine, page: DesignBlockID) throws -> DesignBlockI
 func styleRectangleAnnotationAppearance(engine: Engine, rectangle: DesignBlockID) throws {
   try engine.block.setOpacity(rectangle, value: 0.5)
 
-  let shape = try engine.block.getShape(rectangle)
+  guard let shape = try engine.block.getShape(rectangle) else { return }
   try engine.block.setFloat(shape, property: "shape/rect/cornerRadiusTL", value: 10)
   try engine.block.setFloat(shape, property: "shape/rect/cornerRadiusTR", value: 10)
   try engine.block.setFloat(shape, property: "shape/rect/cornerRadiusBL", value: 10)

@@ -34,7 +34,7 @@ func editShapes(engine: Engine) async throws {
   // ## Accessing Shapes
   // highlight-editShapes-accessShape
   let supportsShapes = try engine.block.supportsShape(demoBlock)
-  let shape = try engine.block.getShape(demoBlock)
+  guard let shape = try engine.block.getShape(demoBlock) else { return }
   let shapeType = try engine.block.getType(shape)
   print("Supports shape: \(supportsShapes), shape type: \(shapeType)")
   // highlight-editShapes-accessShape
@@ -43,7 +43,7 @@ func editShapes(engine: Engine) async throws {
   // highlight-editShapes-replaceShape
   // Hold a reference to the old shape, swap it for the new one, then destroy
   // the old shape so it doesn't leak.
-  let oldShape = try engine.block.getShape(demoBlock)
+  guard let oldShape = try engine.block.getShape(demoBlock) else { return }
   let ellipseShape = try engine.block.createShape(.ellipse)
   try engine.block.setShape(demoBlock, shape: ellipseShape)
   try engine.block.destroy(oldShape)
@@ -173,7 +173,7 @@ func editShapes(engine: Engine) async throws {
   // ## Editing Fill Color
   // highlight-editShapes-fillColor
   // Read the existing fill from the demo block and update its color.
-  let fill = try engine.block.getFill(demoBlock)
+  guard let fill = try engine.block.getFill(demoBlock) else { return }
   try engine.block.setColor(
     fill,
     property: "fill/color/value",
@@ -196,7 +196,9 @@ func editShapes(engine: Engine) async throws {
     ],
   )
   // Destroy the previous fill before swapping so it doesn't leak.
-  try engine.block.destroy(engine.block.getFill(demoBlock))
+  if let previousFill = try engine.block.getFill(demoBlock) {
+    try engine.block.destroy(previousFill)
+  }
   try engine.block.setFill(demoBlock, fill: gradientFill)
   // highlight-editShapes-replaceFill
 

@@ -24,8 +24,8 @@ extension ApparelEditorConfiguration {
         context.engine.editor.destroyHistory(oldHistory)
         try context.engine.editor.addUndoStep()
 
-        if let stack = try? context.engine.block.find(byType: .stack).first {
-          try context.engine.block.setEnum(stack, property: "stack/axis", value: "Depth")
+        if (try? context.engine.scene.getAutoLayout()) != nil {
+          try context.engine.scene.setAutoLayout(.depth)
         }
 
         let pages = try context.engine.scene.getPages()
@@ -90,7 +90,8 @@ extension ApparelEditorConfiguration {
       else {
         return false
       }
-      return try engine.block.getType(try engine.block.getFill($0)) == FillType.image.rawValue
+      guard let fill = try engine.block.getFill($0) else { return false }
+      return try engine.block.getType(fill) == FillType.image.rawValue
     }
     guard let imageID else {
       throw EditorError("No backdrop image found.")

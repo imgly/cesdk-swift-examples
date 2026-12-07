@@ -206,4 +206,114 @@ func boolOps(engine: Engine) async throws {
   // highlight-bool-ops-combine-xor
 
   try await engine.captureGuide(page, label: "hero")
+
+  // The demos below use a second page, so the captures above do not change.
+  let partsPage = try engine.block.create(.page)
+  try engine.block.setWidth(partsPage, value: 800)
+  try engine.block.setHeight(partsPage, value: 600)
+  try engine.block.appendChild(to: scene, child: partsPage)
+
+  // Merge demo: a circle on top of a square.
+  let mergeSquare = try addBoolOpsShape(
+    engine, to: partsPage, shape: .rect, color: .rgba(r: 0.95, g: 0.35, b: 0.35, a: 1),
+    x: 60, y: 60, width: 160, height: 160,
+  )
+  let mergeCircle = try addBoolOpsShape(
+    engine, to: partsPage, shape: .ellipse, color: .rgba(r: 0.25, g: 0.55, b: 0.95, a: 1),
+    x: 140, y: 140, width: 160, height: 160,
+  )
+
+  // highlight-bool-ops-combine-merge
+  let mergeResult = try engine.block.combine(
+    [mergeSquare, mergeCircle],
+    booleanOperation: .merge,
+  )
+  try engine.block.setName(mergeResult, name: "Merge")
+  // highlight-bool-ops-combine-merge
+
+  // Editable demo: a bar with a stroke on top of a circle, and a star to add later.
+  let badgeCircle = try addBoolOpsShape(
+    engine, to: partsPage, shape: .ellipse, color: .rgba(r: 0.30, g: 0.80, b: 0.45, a: 1),
+    x: 460, y: 60, width: 160, height: 160,
+  )
+  let badgeBar = try addBoolOpsShape(
+    engine, to: partsPage, shape: .rect, color: .rgba(r: 1.0, g: 0.80, b: 0.25, a: 1),
+    x: 420, y: 120, width: 240, height: 40,
+  )
+  try engine.block.setStrokeEnabled(badgeBar, enabled: true)
+  try engine.block.setStrokeWidth(badgeBar, width: 6)
+  try engine.block.setStrokeColor(badgeBar, color: .rgba(r: 0.1, g: 0.1, b: 0.1, a: 1))
+  let badgeStar = try addBoolOpsShape(
+    engine, to: partsPage, shape: .star, color: .rgba(r: 0.95, g: 0.40, b: 0.70, a: 1),
+    x: 500, y: 300, width: 120, height: 120,
+  )
+
+  // highlight-bool-ops-combine-editable
+  let badge = try engine.block.combine(
+    [badgeCircle, badgeBar],
+    booleanOperation: .union,
+    options: CombineOptions(editable: true),
+  )
+  try engine.block.setName(badge, name: "Badge")
+  print(try engine.block.isCombination(badge)) // true
+  if let badgeCompound = try engine.block.getShape(badge) {
+    print(try engine.block.getEnum(badgeCompound, property: "shape/compound/mode")) // Add
+    print(try engine.block.getSubshapes(badgeCompound).count) // 2
+  }
+  // highlight-bool-ops-combine-editable
+
+  // highlight-bool-ops-add-to-combination
+  let addedParts = try engine.block.addToCombination(badge, blocks: [badgeStar])
+  print(addedParts.count) // 1
+  // highlight-bool-ops-add-to-combination
+
+  // highlight-bool-ops-fit-frame
+  print(try engine.block.getWidthMode(badge) == .auto) // true
+  print(try engine.block.getHeightMode(badge) == .auto) // true
+  // highlight-bool-ops-fit-frame
+
+  // highlight-bool-ops-release-combination
+  let releasedBlocks = try engine.block.releaseCombination(badge, parts: addedParts)
+  for releasedBlock in releasedBlocks {
+    try engine.block.setName(releasedBlock, name: "Released Star")
+  }
+  // highlight-bool-ops-release-combination
+
+  // highlight-bool-ops-flatten-combination
+  print(try engine.block.isConvertibleToShape(badge)) // false
+  try engine.block.flattenCombination(badge)
+  print(try engine.block.isCombination(badge)) // false
+  print(try engine.block.isConvertibleToShape(badge)) // true
+  // highlight-bool-ops-flatten-combination
+
+  // highlight-bool-ops-convert-to-shape
+  if try engine.block.isConvertibleToShape(badge) {
+    let convertedBadge = try engine.block.convertToShape(badge)
+    print(try engine.block.getType(convertedBadge)) // //ly.img.ubq/group
+  }
+  // highlight-bool-ops-convert-to-shape
+}
+
+@MainActor
+private func addBoolOpsShape(
+  _ engine: Engine,
+  to parent: DesignBlockID,
+  shape: ShapeType,
+  color: Color,
+  x: Float,
+  y: Float,
+  width: Float,
+  height: Float,
+) throws -> DesignBlockID {
+  let block = try engine.block.create(.graphic)
+  try engine.block.setShape(block, shape: engine.block.createShape(shape))
+  let fill = try engine.block.createFill(.color)
+  try engine.block.setColor(fill, property: "fill/color/value", color: color)
+  try engine.block.setFill(block, fill: fill)
+  try engine.block.setPositionX(block, value: x)
+  try engine.block.setPositionY(block, value: y)
+  try engine.block.setWidth(block, value: width)
+  try engine.block.setHeight(block, value: height)
+  try engine.block.appendChild(to: parent, child: block)
+  return block
 }

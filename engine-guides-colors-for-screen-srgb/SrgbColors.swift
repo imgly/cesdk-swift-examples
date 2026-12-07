@@ -28,7 +28,7 @@ func srgbColors(engine: Engine) async throws {
   // highlight-srgbColors-createTransparent
 
   // highlight-srgbColors-applyFill
-  let fill = try engine.block.getFill(block)
+  guard let fill = try engine.block.getFill(block) else { return }
   try engine.block.setColor(fill, property: "fill/color/value", color: rgbaBlue)
   // highlight-srgbColors-applyFill
 

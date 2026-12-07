@@ -21,12 +21,12 @@ func conversionToPdf(engine: Engine) async throws {
     baseURL.appendingPathComponent("ly.img.image/images/sample_2.jpg"),
     baseURL.appendingPathComponent("ly.img.image/images/sample_3.jpg"),
   ]
-  let stackedScene = try engine.scene.create(sceneLayout: .verticalStack)
-  let stack = try engine.block.find(byType: .stack)[0]
+  let stackedScene = try engine.scene.create()
+  try engine.scene.setAutoLayout(.vertical)
 
   for url in imageURLs {
     let stackedPage = try engine.block.create(.page)
-    try engine.block.appendChild(to: stack, child: stackedPage)
+    try engine.block.appendChild(to: stackedScene, child: stackedPage)
 
     let imageFill = try engine.block.createFill(.image)
     try engine.block.setURL(imageFill, property: "fill/image/imageFileURI", value: url)

@@ -63,8 +63,8 @@ func assetVersioning(engine: Engine) async throws {
   // color, gradient, image, or video fill.
   let graphicBlocks = try engine.block.find(byType: .graphic)
   for block in graphicBlocks {
-    let fill = try engine.block.getFill(block)
-    guard try engine.block.getType(fill) == FillType.image.rawValue else { continue }
+    guard let fill = try engine.block.getFill(block),
+          try engine.block.getType(fill) == FillType.image.rawValue else { continue }
 
     let currentURL = try engine.block.getURL(fill, property: "fill/image/imageFileURI")
 

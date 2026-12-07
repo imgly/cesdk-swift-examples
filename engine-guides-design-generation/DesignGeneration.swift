@@ -118,7 +118,9 @@ func designGeneration(engine: Engine) async throws -> DesignGenerationGuideResul
       throw DesignGenerationGuideError.namedImageCount(name: imageBlockName, count: namedBlocks.count)
     }
 
-    let fill = try engine.block.getFill(namedBlock)
+    guard let fill = try engine.block.getFill(namedBlock) else {
+      throw DesignGenerationGuideError.unexpectedFillType("none")
+    }
     let fillType = try engine.block.getType(fill)
     guard fillType == FillType.image.rawValue else {
       throw DesignGenerationGuideError.unexpectedFillType(fillType)
