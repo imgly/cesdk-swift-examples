@@ -21,8 +21,8 @@ extension PostcardEditorConfiguration {
         context.engine.editor.destroyHistory(oldHistory)
         try context.engine.editor.addUndoStep()
 
-        if let stack = try? context.engine.block.find(byType: .stack).first {
-          try context.engine.block.setEnum(stack, property: "stack/axis", value: "Depth")
+        if (try? context.engine.scene.getAutoLayout()) != nil {
+          try context.engine.scene.setAutoLayout(.depth)
         }
 
         let pages = try context.engine.scene.getPages()
@@ -52,10 +52,10 @@ extension PostcardEditorConfiguration {
             try context.engine.block.setSelected($0, selected: false)
           }
 
-          if let stack = try? context.engine.block.find(byType: .stack).first {
-            let layoutAxis = state.verticalSizeClass == .compact ? "Horizontal" : "Vertical"
-            try context.engine.block.setEnum(stack, property: "stack/axis", value: layoutAxis)
-            try context.engine.block.setFloat(stack, property: "stack/spacing", value: 16)
+          if (try? context.engine.scene.getAutoLayout()) != nil {
+            let direction: SceneAutoLayoutDirection = state.verticalSizeClass == .compact ? .horizontal : .vertical
+            try context.engine.scene.setAutoLayout(direction)
+            try context.engine.block.setFloat(scene, property: "scene/pageSpacing", value: 16)
           }
 
           let pages = try context.engine.scene.getPages()

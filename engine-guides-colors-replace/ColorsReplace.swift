@@ -198,4 +198,15 @@ func colorsReplace(engine: Engine) async throws {
   // highlight-colorsReplace-batchProcessing
 
   try await engine.captureGuide(page, label: "hero")
+
+  // highlight-colorsReplace-replaceDesignColors
+  let white: Color = .rgba(r: 1, g: 1, b: 1, a: 1)
+  let warmGray: Color = .rgba(r: 0.96, g: 0.94, b: 0.9, a: 1)
+  try engine.block.setFillSolidColor(page, r: 1, g: 1, b: 1, a: 1)
+
+  let whiteBlocks = try engine.block.findBlocksByColor(page, color: white)
+  print("Blocks using white: \(whiteBlocks.count)") // 1, the page
+
+  try engine.block.replaceColor(page, from: white, to: warmGray)
+  // highlight-colorsReplace-replaceDesignColors
 }

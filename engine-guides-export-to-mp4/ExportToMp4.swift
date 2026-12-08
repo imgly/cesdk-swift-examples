@@ -123,6 +123,22 @@ func exportToMp4(engine: Engine) async throws {
     }
   }
   // highlight-exportToMp4-partial
+
+  // highlight-exportToMp4-scene
+  // A second page of the same size, which a cross-fade blends in.
+  _ = try engine.block.duplicate(page)
+  let crossFade = try engine.block.createTransition(.crossFade)
+  try engine.block.setDuration(crossFade, duration: 0.5)
+  try engine.block.setTransition(page, transition: crossFade)
+
+  // Two pages of 5 s, less the 0.5 s overlap of the cross-fade.
+  let sceneStream = try await engine.block.exportVideo(scene, mimeType: .mp4)
+  for try await event in sceneStream {
+    if case let .finished(video: blob) = event {
+      try blob.write(to: exportsDirectory.appendingPathComponent("all-pages.mp4"))
+    }
+  }
+  // highlight-exportToMp4-scene
 }
 
 // swiftlint:enable cyclomatic_complexity

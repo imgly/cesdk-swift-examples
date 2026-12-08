@@ -132,7 +132,7 @@ public extension PhotoEditorConfiguration {
       throw EditorError("A single page is required for this operation.")
     }
     if withImageFill {
-      guard try engine.block.getType(engine.block.getFill(page)) == FillType.image.rawValue else {
+      guard let fill = try engine.block.getFill(page), try engine.block.getType(fill) == FillType.image.rawValue else {
         throw EditorError("A single page with an image fill is required for this operation.")
       }
     }

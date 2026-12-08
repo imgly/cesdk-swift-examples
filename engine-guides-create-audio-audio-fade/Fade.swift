@@ -37,6 +37,22 @@ func fadeAudio(engine: Engine) async throws {
   try engine.block.setAudioFadeOut(audioBlock, duration: 2.0)
   // highlight-fadeAudio-fade-out
 
+  // highlight-ranged-volume
+  let adBreak = try engine.block.create(.audio)
+  try engine.block.appendChild(to: page, child: adBreak)
+  try engine.block.setURL(adBreak, property: "audio/fileURI", value: audioURL)
+  try await engine.block.forceLoadAVResource(adBreak)
+  try engine.block.setDuration(adBreak, duration: 8)
+
+  // Mute the 8-second clip from 3 s to 5 s with three Hold keyframes.
+  // Keyframe times are normalized over the block duration: 3 / 8 and 5 / 8.
+  try engine.block.setKeyframes(adBreak, property: "playback/volume", keyframes: [
+    Keyframe(time: 0, value: .float(1), easing: .hold),
+    Keyframe(time: 0.375, value: .float(0), easing: .hold),
+    Keyframe(time: 0.625, value: .float(1), easing: .hold),
+  ])
+  // highlight-ranged-volume
+
   // highlight-fadeAudio-easing
   // A second clip that eases in and out instead of ramping linearly.
   let easedAudio = try engine.block.duplicate(audioBlock)
@@ -60,7 +76,7 @@ func fadeAudio(engine: Engine) async throws {
 
   // highlight-fadeAudio-video-fill
   // Video audio lives on the video fill, so resolve the fill first — exactly as with `setVolume`.
-  let fill = try engine.block.getFill(videoBlock)
+  guard let fill = try engine.block.getFill(videoBlock) else { return }
   try engine.block.setAudioFadeIn(fill, duration: 1.5)
   try engine.block.setAudioFadeOut(fill, duration: 1.5, easing: .easeOut)
   // highlight-fadeAudio-video-fill

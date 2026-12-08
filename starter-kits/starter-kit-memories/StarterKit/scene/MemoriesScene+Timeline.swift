@@ -75,9 +75,9 @@ extension MemoriesScene {
     for (index, item) in items.enumerated() {
       if index < existing.count {
         let block = existing[index]
-        if !item.isVideo, try !isVideoClip(engine, block) {
+        if !item.isVideo, try !isVideoClip(engine, block), let fill = try engine.block.getFill(block) {
           try engine.block.setString(
-            engine.block.getFill(block),
+            fill,
             property: imageFillURI,
             value: item.url.absoluteString,
           )

@@ -91,8 +91,7 @@ func productVariations(engine: Engine) async throws {
 
     // highlight-productVariations-replaceImage
     // Replace the product image by finding the block by name
-    if let block = engine.block.find(byName: "ProductImage").first {
-      let fill = try engine.block.getFill(block)
+    if let block = engine.block.find(byName: "ProductImage").first, let fill = try engine.block.getFill(block) {
       try engine.block.setURL(
         fill,
         property: "fill/image/imageFileURI",

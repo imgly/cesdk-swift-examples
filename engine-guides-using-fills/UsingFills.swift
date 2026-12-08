@@ -29,7 +29,7 @@ func usingFills(engine: Engine) async throws {
   // highlight-supportsFill
 
   // highlight-getFill
-  let colorFill = try engine.block.getFill(block)
+  guard let colorFill = try engine.block.getFill(block) else { return }
   let defaultRectFillType = try engine.block.getType(colorFill)
   // highlight-getFill
   // highlight-getProperties
@@ -64,7 +64,7 @@ func usingFills(engine: Engine) async throws {
   // highlight-duplicateFill
   let duplicateBlock = try engine.block.duplicate(block)
   try engine.block.setPositionX(duplicateBlock, value: 450)
-  let autoDuplicateFill = try engine.block.getFill(duplicateBlock)
+  guard let autoDuplicateFill = try engine.block.getFill(duplicateBlock) else { return }
   try engine.block.setURL(
     autoDuplicateFill,
     property: "fill/image/imageFileURI",
@@ -85,6 +85,6 @@ func usingFills(engine: Engine) async throws {
   try engine.block.setHeight(sharedFillBlock, value: 100)
   try engine.block.appendChild(to: page, child: sharedFillBlock)
 
-  try engine.block.setFill(sharedFillBlock, fill: engine.block.getFill(block))
+  try engine.block.setFill(sharedFillBlock, fill: imageFill)
   // highlight-sharedFill
 }

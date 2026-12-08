@@ -40,7 +40,7 @@ func spotColors(engine: Engine) async throws {
   // highlight-spotColors-defineCMYK
 
   // highlight-spotColors-applyFill
-  let primaryFill = try engine.block.getFill(primaryBlock)
+  guard let primaryFill = try engine.block.getFill(primaryBlock) else { return }
   try engine.block.setColor(
     primaryFill,
     property: "fill/color/value",
@@ -49,14 +49,14 @@ func spotColors(engine: Engine) async throws {
   // highlight-spotColors-applyFill
 
   // highlight-spotColors-tint
-  let tintFill = try engine.block.getFill(tintBlock)
+  guard let tintFill = try engine.block.getFill(tintBlock) else { return }
   try engine.block.setColor(tintFill, property: "fill/color/value", color: .spot(name: "Brand-Primary", tint: 0.5))
   // highlight-spotColors-tint
 
   try await engine.captureGuide(page, label: "after-fills")
 
   // highlight-spotColors-strokeShadow
-  let accentFill = try engine.block.getFill(accentBlock)
+  guard let accentFill = try engine.block.getFill(accentBlock) else { return }
   try engine.block.setColor(accentFill, property: "fill/color/value", color: .spot(name: "Brand-Accent", tint: 0.3))
 
   try engine.block.setStrokeEnabled(accentBlock, enabled: true)
@@ -104,7 +104,7 @@ func spotColors(engine: Engine) async throws {
   try engine.block.appendChild(to: page, child: temporaryBlock)
 
   engine.editor.setSpotColor(name: "Temporary-Color", r: 0.3, g: 0.7, b: 0.4)
-  let temporaryFill = try engine.block.getFill(temporaryBlock)
+  guard let temporaryFill = try engine.block.getFill(temporaryBlock) else { return }
   try engine.block.setColor(temporaryFill, property: "fill/color/value", color: .spot(name: "Temporary-Color"))
 
   // highlight-spotColors-remove

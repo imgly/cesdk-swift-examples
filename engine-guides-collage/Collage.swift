@@ -303,7 +303,7 @@ private func isImageSlot(
 ) throws -> Bool {
   guard try engine.block.getType(block) == DesignBlockType.graphic.rawValue else { return false }
   guard try engine.block.supportsFill(block) else { return false }
-  let fill = try engine.block.getFill(block)
+  guard let fill = try engine.block.getFill(block) else { return false }
   return try engine.block.getType(fill) == FillType.image.rawValue
 }
 
@@ -316,8 +316,8 @@ private func copyImage(
   from source: DesignBlockID,
   to target: DesignBlockID,
 ) throws {
-  let sourceFill = try engine.block.getFill(source)
-  let targetFill = try engine.block.getFill(target)
+  guard let sourceFill = try engine.block.getFill(source),
+        let targetFill = try engine.block.getFill(target) else { return }
 
   let uri = try engine.block.getString(sourceFill, property: "fill/image/imageFileURI")
   try engine.block.setString(targetFill, property: "fill/image/imageFileURI", value: uri)

@@ -48,8 +48,8 @@ func insertMediaVideos(engine: Engine) async throws {
   // highlight-insertMediaVideos-findVideoBlocks
   let graphicBlocks = try engine.block.find(byType: .graphic)
   for block in graphicBlocks {
-    let fill = try engine.block.getFill(block)
-    guard try engine.block.getType(fill) == FillType.video.rawValue else { continue }
+    guard let fill = try engine.block.getFill(block),
+          try engine.block.getType(fill) == FillType.video.rawValue else { continue }
     let uri = try engine.block.getString(fill, property: "fill/video/fileURI")
     let offset = try engine.block.getTrimOffset(fill)
     let length = try engine.block.getTrimLength(fill)

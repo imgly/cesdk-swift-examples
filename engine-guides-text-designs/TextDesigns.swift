@@ -20,7 +20,7 @@ func textDesigns(engine: Engine) async throws {
   let saleBackground = try engine.block.create(.graphic)
   try engine.block.setShape(saleBackground, shape: engine.block.createShape(.rect))
   try engine.block.setFill(saleBackground, fill: engine.block.createFill(.color))
-  let saleFill = try engine.block.getFill(saleBackground)
+  guard let saleFill = try engine.block.getFill(saleBackground) else { return }
   try engine.block.setColor(saleFill, property: "fill/color/value", color: .rgba(r: 1.0, g: 0.92, b: 0.86, a: 1.0))
   try engine.block.setWidthMode(saleBackground, mode: .absolute)
   try engine.block.setHeightMode(saleBackground, mode: .absolute)

@@ -81,7 +81,7 @@ func blur(engine: Engine) async throws {
   try await engine.captureGuide(page, label: "hero")
 
   // highlight-blur-readBlur
-  let currentBlur = try engine.block.getBlur(radialCell)
+  guard let currentBlur = try engine.block.getBlur(radialCell) else { return }
   let currentRadius = try engine.block.getFloat(currentBlur, property: "blur/radial/blurRadius")
   print("current radial blur radius: \(currentRadius)")
   // highlight-blur-readBlur
@@ -104,9 +104,23 @@ func blur(engine: Engine) async throws {
   // highlight-blur-share
 
   // highlight-blur-destroy
-  let existingBlur = try engine.block.getBlur(mirroredCell)
+  guard let existingBlur = try engine.block.getBlur(mirroredCell) else { return }
   try engine.block.destroy(existingBlur)
   // highlight-blur-destroy
+
+  // highlight-blur-text
+  let text = try engine.block.create(.text)
+  try engine.block.replaceText(text, text: "Out of focus")
+  try engine.block.appendChild(to: page, child: text)
+  // A text accepts every blur type, and the blur covers its whole rendering.
+  print(try engine.block.supportsBlurType(text, type: .linear)) // true
+  if try engine.block.supportsBlurType(text, type: .uniform) {
+    let textBlur = try engine.block.createBlur(.uniform)
+    try engine.block.setFloat(textBlur, property: "blur/uniform/intensity", value: 0.2)
+    try engine.block.setBlur(text, blurID: textBlur)
+    try engine.block.setBlurEnabled(text, enabled: true)
+  }
+  // highlight-blur-text
 }
 
 @MainActor
