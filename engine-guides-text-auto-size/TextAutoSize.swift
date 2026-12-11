@@ -128,6 +128,10 @@ func textAutoSize(engine: Engine) async throws {
   try engine.block.setPositionY(clippedText, value: 110)
   // highlight-text-clipping
 
+  // highlight-ellipsize-overflow
+  try engine.block.setBool(clippedText, property: "text/ellipsizeOverflow", value: true)
+  // highlight-ellipsize-overflow
+
   try await engine.captureGuide(page, label: "hero")
 
   // highlight-text-clipping-query

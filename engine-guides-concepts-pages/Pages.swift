@@ -124,4 +124,18 @@ func pages(engine: Engine) async throws {
   // Turn the mode off to show every page again
   try engine.editor.setSettingBool("features/singlePageModeEnabled", value: false)
   // highlight-pages-singlePageMode
+
+  // highlight-pages-pageChanged
+  // Listen for page changes. The stream has no payload, so read the page in the loop
+  let pageChangeTask = Task {
+    for await _ in engine.scene.onCurrentPageChanged {
+      // The event also arrives when the last page is removed, so read the page without throwing
+      let page = (try? engine.scene.getCurrentPages().first) ?? (try? engine.scene.getCurrentPage())
+      print("Current page changed:", page as Any)
+    }
+  }
+
+  // Stop listening when you no longer need the events
+  pageChangeTask.cancel()
+  // highlight-pages-pageChanged
 }

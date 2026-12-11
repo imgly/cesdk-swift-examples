@@ -359,7 +359,11 @@ private extension BlockAPI {
     try setMetadata(id, key: MetadataKey.assetExternalID.rawValue, value: asset.id)
   }
 
-  func ensureAssetDuration(_ id: DesignBlockID, asset: AssetResult) async throws {
+  func ensureAssetDuration(
+    _ id: DesignBlockID,
+    asset: AssetResult,
+    isolation _: isolated (any Actor)? = #isolation,
+  ) async throws {
     guard asset.meta?["duration"] == nil, try supportsFill(id) else {
       return
     }

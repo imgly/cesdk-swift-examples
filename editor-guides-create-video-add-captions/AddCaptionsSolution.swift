@@ -41,6 +41,7 @@ struct AddCaptionsSolution: View {
               InspectorBar.Buttons.captionStyle()
               InspectorBar.Buttons.formatText()
               InspectorBar.Buttons.fillStroke()
+              InspectorBar.Buttons.textHighlight()
               InspectorBar.Buttons.textBackground()
               InspectorBar.Buttons.split()
               InspectorBar.Buttons.delete()
@@ -54,7 +55,7 @@ struct AddCaptionsSolution: View {
   /// The video the demo opens with, so the canvas shows footage behind the captions sheet.
   private static let sampleVideoURL: URL = {
     let baseURL = secrets.baseURL
-      ?? URL(string: "https://cdn.img.ly/packages/imgly/cesdk-swift/1.88.0/assets")!
+      ?? URL(string: "https://cdn.img.ly/packages/imgly/cesdk-swift/1.89.0-rc.0/assets")!
     return baseURL.appendingPathComponent("ly.img.video/videos/pexels-kampus-production-8154913.mp4")
   }()
 

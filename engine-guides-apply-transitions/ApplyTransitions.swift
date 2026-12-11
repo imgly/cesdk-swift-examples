@@ -122,7 +122,102 @@ func applyTransitions(engine: Engine) async throws {
   }
   try engine.block.setPlaybackTime(page, time: 3.5)
   try await engine.captureGuide(page, label: "hero")
+
+  // highlight-applyTransitions-addPreset
+  // A preset names its transition type in meta "type". The values in payload.properties are written to
+  // the transition on each apply.
+  try engine.asset.addAsset(to: "ly.img.transitions", asset: AssetDefinition(
+    id: "example.push-up",
+    meta: ["type": "push"],
+    payload: AssetPayload(properties: [
+      .enum(
+        property: "transition/push/direction",
+        value: "Up",
+        defaultValue: "Up",
+        options: ["Left", "Right", "Up", "Down"],
+      ),
+    ]),
+    label: ["en": "Push Up"],
+  ))
+  // highlight-applyTransitions-addPreset
+
+  // highlight-applyTransitions-shaderPreset
+  // A custom-shader preset carries its program as JSON in meta "shaderProgram". The preset ID is the program ID.
+  let source = """
+  void mainImage(out vec4 color, in vec2 fragCoord) {
+    vec2 uv = fragCoord / iResolution.xy;
+    float edge = (uv.x + uv.y) * 0.5;
+    float front = iProgress * (1.0 + 2.0 * softness) - softness;
+    float amount = smoothstep(edge - softness, edge + softness, front);
+    color = mix(texture(iChannel0, uv), texture(iChannel1, uv), amount);
+  }
+  """
+  let program: [String: Any] = [
+    "passes": [[
+      "name": "Image",
+      "source": source,
+      "channels": [["source": "transition-outgoing"], ["source": "transition-incoming"]],
+    ] as [String: Any]],
+    "parameters": [[
+      "name": "softness",
+      "type": "float",
+      "label": ["en": "Softness"],
+      "defaultValue": 0.1,
+      "minimum": 0.01,
+      "maximum": 0.5,
+    ] as [String: Any]],
+  ]
+  let diagonalWipe = try String(bytes: JSONSerialization.data(withJSONObject: program), encoding: .utf8) ?? ""
+  try engine.asset.addAsset(to: "ly.img.transitions", asset: AssetDefinition(
+    id: "example.diagonal-wipe",
+    meta: ["type": "custom-shader", "shaderProgram": diagonalWipe],
+    payload: AssetPayload(properties: [
+      .float(
+        property: "transition/custom-shader/parameter/float/softness",
+        value: 0.25,
+        defaultValue: 0.25,
+        min: 0.01,
+        max: 0.5,
+        step: 0.01,
+      ),
+    ]),
+    label: ["en": "Diagonal Wipe"],
+  ))
+  // highlight-applyTransitions-shaderPreset
+
+  // highlight-applyTransitions-applyPreset
+  // Applying a preset to a clip replaces its transition. The first apply of a custom-shader preset registers its
+  // program in the scene.
+  if let preset = try await engine.asset.fetchAsset(sourceID: "ly.img.transitions", assetID: "example.diagonal-wipe") {
+    try await engine.asset.applyToBlock(sourceID: "ly.img.transitions", assetResult: preset, block: clipB)
+  }
+  let presetTransition = try engine.block.getTransition(clipB)
+  let softness = try engine.block.getFloat(
+    presetTransition,
+    property: "transition/custom-shader/parameter/float/softness",
+  )
+  print("Clip B runs \(try engine.block.getType(presetTransition)) with softness \(softness)")
+  // highlight-applyTransitions-applyPreset
+
+  // highlight-applyTransitions-removePreset
+  // Removing a preset hides it from the library. Transitions that were created from it stay on their clips.
+  try engine.asset.removeAsset(from: "ly.img.transitions", assetID: "example.push-up")
+  // highlight-applyTransitions-removePreset
 }
+
+// highlight-applyTransitions-loadPresets
+// The engine starts ly.img.transitions empty. Its default presets are in the asset folder, so load them into the
+// source before you list or apply them.
+@MainActor
+func loadDefaultTransitionPresets(engine: Engine) async throws {
+  let basePath = try engine.editor.getSettingString("basePath")
+  guard let baseURL = URL(string: basePath) else { return }
+  try await engine.asset.addLocalAssetSourceFromJSON(
+    baseURL.appendingPathComponent("ly.img.transitions").appendingPathComponent("content.json"),
+  )
+}
+
+// highlight-applyTransitions-loadPresets
 
 // highlight-applyTransitions-clipHelper
 @MainActor

@@ -26,6 +26,15 @@ func textAdjustSpacing(engine: Engine) async throws {
   print("Letter spacing: \(letterSpacing)")
   // highlight-letter-spacing
 
+  // highlight-horizontal-scale
+  try engine.block.setTextHorizontalScale(text, scale: 1.2)
+  let content = try engine.block.getString(text, property: "text/text")
+  let start = content.startIndex
+  try engine.block.setTextHorizontalScale(text, scale: 0.8, in: start ..< content.index(start, offsetBy: 8))
+  let horizontalScales = try engine.block.getTextHorizontalScales(text)
+  print("Horizontal scales: \(horizontalScales)")
+  // highlight-horizontal-scale
+
   try await engine.captureGuide(page, label: "after-letter-spacing")
 
   // highlight-line-height

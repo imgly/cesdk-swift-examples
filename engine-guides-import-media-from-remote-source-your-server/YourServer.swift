@@ -134,7 +134,7 @@ func yourServer(engine: Engine) async throws {
   // highlight-yourServer-register
 
   // highlight-yourServer-template-source
-  try engine.asset.addLocalSource(sourceID: "my-backend-templates", applyAsset: { [weak engine] asset in
+  try engine.asset.addLocalSource(sourceID: "my-backend-templates", applyAsset: { @MainActor [weak engine] asset in
     guard let engine, let uri = asset.meta?["uri"], let url = URL(string: uri) else {
       return nil
     }

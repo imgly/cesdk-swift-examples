@@ -40,9 +40,11 @@ public extension VideoModerationEditorConfiguration {
 
   /// Configures engine settings before scene loading.
   ///
-  /// Sets editor role, touch gestures, camera clamping, gizmo handles, and global scopes.
+  /// Sets editor role, the default transition overlap, touch gestures, camera clamping, gizmo handles, and global
+  /// scopes.
   static let defaultPreCreateScene: OnCreate.Callback = { engine in
     try engine.editor.setRole("Adopter")
+    try engine.editor.setSettingBool("clip/defaultTransitionOverlapEnabled", value: false)
     try engine.editor.setSettingEnum("camera/clamping/overshootMode", value: "Center")
 
     let highlightColor: IMGLYEngine.Color = try engine.editor.getSettingColor("highlightColor")
@@ -101,19 +103,33 @@ public extension VideoModerationEditorConfiguration {
     let sourceIDs = [
       "ly.img.sticker", "ly.img.vector.shape", "ly.img.filter", "ly.img.color.palette",
       "ly.img.effect", "ly.img.blur", "ly.img.typeface", "ly.img.crop.presets",
-      "ly.img.page.presets", "ly.img.text", "ly.img.text.styles", "ly.img.text.curves", "ly.img.text.components",
-      "ly.img.image", "ly.img.video", "ly.img.audio", "ly.img.caption.presets",
+      "ly.img.page.presets", "ly.img.text", "ly.img.text.styles", "ly.img.text.designs",
+      "ly.img.text.curves", "ly.img.text.components",
+      "ly.img.image", "ly.img.video", "ly.img.audio", "ly.img.caption.presets", "ly.img.transitions",
     ]
-    try await withThrowingTaskGroup(of: String.self) { group in
-      for id in sourceIDs {
-        group.addTask {
+    // Main-actor tasks, because the engine stays on the main actor. An older asset base can lack a source, such as
+    // ly.img.transitions before 1.89.0, so each task catches its own error and the editor still opens.
+    let loads = sourceIDs.map { id in
+      Task { @MainActor in
+        do {
           try await engine.asset.addLocalAssetSourceFromJSON(
             baseURL.appendingPathComponent(id).appendingPathComponent("content.json"),
           )
+        } catch {
+          print("The asset source \(id) did not load: \(error)")
         }
       }
-      for try await _ in group {}
     }
+    // The loads are unstructured tasks, so they get the cancel of the caller only from this handler.
+    await withTaskCancellationHandler {
+      defer { loads.forEach { $0.cancel() } }
+      for load in loads {
+        await load.value
+      }
+    } onCancel: {
+      loads.forEach { $0.cancel() }
+    }
+    try Task.checkCancellation()
 
     let uploadSources: [(id: String, mimeTypes: [String])] = [
       ("ly.img.image.upload", ["image/jpeg", "image/png", "image/svg+xml", "image/gif", "image/apng", "image/bmp"]),

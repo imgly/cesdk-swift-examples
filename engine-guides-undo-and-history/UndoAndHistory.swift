@@ -61,6 +61,17 @@ func undoAndHistory(engine: Engine) async throws {
   }
   // highlight-undoAndHistory-removeStep
 
+  // highlight-undoAndHistory-transaction
+  do {
+    try engine.editor.beginUndoTransaction()
+    defer { try? engine.editor.endUndoTransaction() }
+    try engine.block.setPositionX(block, value: 50)
+    try engine.editor.addUndoStep()
+    try engine.block.setPositionY(block, value: 50)
+    try engine.editor.addUndoStep()
+  }
+  // highlight-undoAndHistory-transaction
+
   // highlight-undoAndHistory-multipleHistories
   let primaryHistory = engine.editor.getActiveHistory()
   let secondaryHistory = engine.editor.createHistory()

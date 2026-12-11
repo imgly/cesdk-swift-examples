@@ -102,6 +102,25 @@ func cmykColors(engine: Engine) async throws {
   print("CMYK to RGB conversion: \(convertedRgb)")
   // highlight-cmykColors-convert
 
+  // highlight-cmykColors-gray
+  // A Gray color has a gray value from 0.0 (black) to 1.0 (white) and a tint, and no alpha.
+  let gray = Color.gray(gray: 0.4, tint: 1.0)
+  let grayBlock = try engine.block.create(.graphic)
+  try engine.block.setShape(grayBlock, shape: engine.block.createShape(.rect))
+  try engine.block.setWidth(grayBlock, value: 50)
+  try engine.block.setHeight(grayBlock, value: 150)
+  try engine.block.appendChild(to: page, child: grayBlock)
+  let grayFill = try engine.block.createFill(.color)
+  try engine.block.setFill(grayBlock, fill: grayFill)
+  try engine.block.setColor(grayFill, property: "fill/color/value", color: gray)
+
+  // Convert an sRGB color to Gray, and a Gray color to sRGB.
+  let convertedGray = try engine.editor.convertColorToColorSpace(color: rgbBlue, colorSpace: .gray)
+  print("RGB to Gray conversion: \(convertedGray)")
+  let grayAsRgb = try engine.editor.convertColorToColorSpace(color: gray, colorSpace: .sRGB)
+  print("Gray to RGB conversion: \(grayAsRgb)")
+  // highlight-cmykColors-gray
+
   // highlight-cmykColors-gradient
   // CMYK colors can be used in any gradient color stop.
   let gradientBlock = try engine.block.create(.graphic)
@@ -132,6 +151,10 @@ func cmykColors(engine: Engine) async throws {
   // highlight-cmykColors-softProofRGB
   try engine.editor.setSoftProofColorSpace(.rgb)
   // highlight-cmykColors-softProofRGB
+
+  // highlight-cmykColors-softProofGray
+  try engine.editor.setSoftProofColorSpace(.gray)
+  // highlight-cmykColors-softProofGray
 
   engine.editor.setSoftProofEnabled(false)
 }

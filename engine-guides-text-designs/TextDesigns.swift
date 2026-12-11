@@ -97,12 +97,12 @@ func textDesigns(engine: Engine) async throws {
   // highlight-textDesigns-thumbnail
 
   // highlight-textDesigns-registerSource
-  try engine.asset.addLocalSource(sourceID: "my-text-components", applyAsset: { [weak engine] asset in
+  try engine.asset.addLocalSource(sourceID: "my-text-components", applyAsset: { @MainActor [weak engine] asset in
     guard let engine, let uri = asset.meta?["uri"], let url = URL(string: uri) else { return nil }
     let loaded = try await engine.block.loadArchive(from: url)
     guard let newBlock = loaded.first else { return nil }
-    if let currentPage = try await engine.scene.getCurrentPage() {
-      try await engine.block.appendChild(to: currentPage, child: newBlock)
+    if let currentPage = try engine.scene.getCurrentPage() {
+      try engine.block.appendChild(to: currentPage, child: newBlock)
     }
     return newBlock
   })

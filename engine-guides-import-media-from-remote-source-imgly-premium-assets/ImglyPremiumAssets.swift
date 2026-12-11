@@ -2,14 +2,13 @@ import Foundation
 import IMGLYEngine
 
 // highlight-imglyPremium-model
-// A Decodable model matching the `content.json` manifest that ships with the
-// IMG.LY premium asset package. Each template carries the design archive `uri`
-// and a `thumbUri`, both using `{{base_url}}` placeholders so the package stays
-// portable across hosting locations.
+// Matches `ly.img.templates.premium/content.json` in the CE.SDK asset archive.
 private struct PremiumTemplateManifest: Decodable {
   struct Template: Decodable {
     let id: String
+    let groups: [String]?
     let label: [String: String]?
+    let tags: [String: [String]]?
     let meta: [String: String]
   }
 
@@ -29,31 +28,33 @@ func imglyPremiumAssets(engine: Engine) async throws {
   try engine.block.setHeight(page, value: 1080)
   try engine.block.appendChild(to: scene, child: page)
 
-  // Stand in for the hosted premium package so the example runs offline: save
-  // the current scene to a real design archive under a per-template directory
-  // that plays the role of your hosting location. In production this directory
-  // is your server or CDN and already contains the extracted IMG.LY premium
-  // package (its `content.json`, per-template design archives, and thumbnails).
+  // The example runs offline, so a saved scene at the asset archive's path
+  // stands in for a hosted template. In production `hostingURL` is your server
+  // or CDN with the extracted `ly.img.templates.premium` folder.
   let hostingURL = FileManager.default.temporaryDirectory
     .appendingPathComponent("premium-\(UUID().uuidString)", isDirectory: true)
-  let templateDirURL = hostingURL.appendingPathComponent("modern-social-story", isDirectory: true)
+  let templateDirURL = hostingURL
+    .appendingPathComponent("ly.img.templates.premium/templates/e-commerce", isDirectory: true)
   try FileManager.default.createDirectory(at: templateDirURL, withIntermediateDirectories: true)
   let archive = try await engine.scene.saveToArchive()
-  try archive.write(to: templateDirURL.appendingPathComponent("design.zip"))
+  try archive.write(to: templateDirURL.appendingPathComponent("e-commerce_retro_story_n99.zip"))
   let baseURL = hostingURL.absoluteString
 
   // highlight-imglyPremium-manifest
   let manifestJSON = """
   {
-    "version": "1.0",
-    "id": "imgly-premium-templates",
+    "version": "5.0.0",
+    "id": "ly.img.templates.premium",
     "assets": [
       {
-        "id": "modern-social-story",
-        "label": { "en": "Modern Social Media Story" },
+        "id": "ly.img.templates.premium.e-commerce.e-commerce_retro_story_n99",
+        "groups": ["e-commerce"],
+        "label": { "en": "70s Retro Sale" },
+        "tags": { "en": ["70s", "retro", "fashion", "online-store"] },
         "meta": {
-          "uri": "{{base_url}}/modern-social-story/design.zip",
-          "thumbUri": "{{base_url}}/modern-social-story/thumbnail.jpg"
+          "uri": "{{base_url}}/ly.img.templates.premium/templates/e-commerce/e-commerce_retro_story_n99.zip",
+          "thumbUri": "{{base_url}}/ly.img.templates.premium/thumbnails/e-commerce/e-commerce_retro_story_n99.jpg",
+          "mimeType": "scene/zip"
         }
       }
     ]
@@ -66,7 +67,12 @@ func imglyPremiumAssets(engine: Engine) async throws {
   // highlight-imglyPremium-manifest
 
   // highlight-imglyPremium-source
-  try engine.asset.addLocalSource(sourceID: manifest.id, applyAsset: { [weak engine] asset in
+  // Other setup code, such as the sample content of the Serve Assets guide, can
+  // register this ID first, and the engine rejects a second source with it.
+  if engine.asset.findAllSources().contains(manifest.id) {
+    try engine.asset.removeSource(sourceID: manifest.id)
+  }
+  try engine.asset.addLocalSource(sourceID: manifest.id, applyAsset: { @MainActor [weak engine] asset in
     guard let engine, let uri = asset.meta?["uri"], let url = URL(string: uri) else {
       return nil
     }
@@ -82,7 +88,13 @@ func imglyPremiumAssets(engine: Engine) async throws {
     }
     try engine.asset.addAsset(
       to: manifest.id,
-      asset: AssetDefinition(id: template.id, meta: resolvedMeta, label: template.label),
+      asset: AssetDefinition(
+        id: template.id,
+        groups: template.groups,
+        meta: resolvedMeta,
+        label: template.label,
+        tags: template.tags,
+      ),
     )
   }
   // highlight-imglyPremium-addTemplates
@@ -90,7 +102,7 @@ func imglyPremiumAssets(engine: Engine) async throws {
   // highlight-imglyPremium-verify
   let templates = try await engine.asset.findAssets(
     sourceID: manifest.id,
-    query: .init(query: nil, page: 0, perPage: 10),
+    query: .init(query: nil, page: 0, groups: ["e-commerce"], perPage: 10),
   )
   print("Premium templates available:", templates.total)
   // highlight-imglyPremium-verify

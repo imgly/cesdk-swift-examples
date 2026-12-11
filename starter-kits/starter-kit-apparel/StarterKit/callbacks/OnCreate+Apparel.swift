@@ -93,18 +93,31 @@ public extension ApparelEditorConfiguration {
     let sourceIDs = [
       "ly.img.sticker", "ly.img.vector.shape", "ly.img.filter", "ly.img.color.palette",
       "ly.img.effect", "ly.img.blur", "ly.img.typeface", "ly.img.crop.presets",
-      "ly.img.page.presets", "ly.img.text", "ly.img.text.styles", "ly.img.text.curves", "ly.img.text.components",
+      "ly.img.page.presets", "ly.img.text", "ly.img.text.styles", "ly.img.text.designs",
+      "ly.img.text.curves", "ly.img.text.components",
       "ly.img.image",
     ]
-    try await withThrowingTaskGroup(of: String.self) { group in
-      for id in sourceIDs {
-        group.addTask {
+    // Main-actor tasks, because the engine stays on the main actor. The loads overlap at their awaits.
+    let loads = sourceIDs.map { id in
+      Task { @MainActor in
+        do {
           try await engine.asset.addLocalAssetSourceFromJSON(
             baseURL.appendingPathComponent(id).appendingPathComponent("content.json"),
           )
+        } catch let error as EngineError
+          where id == "ly.img.text.designs" && error.catalogCode == .fetchJsonFetchFailed {
+          // Older asset bundles do not include Text Designs.
         }
       }
-      for try await _ in group {}
+    }
+    // The loads are unstructured tasks, so they get the cancel of the caller only from this handler.
+    try await withTaskCancellationHandler {
+      defer { loads.forEach { $0.cancel() } }
+      for load in loads {
+        try await load.value
+      }
+    } onCancel: {
+      loads.forEach { $0.cancel() }
     }
 
     try engine.asset.addLocalSource(

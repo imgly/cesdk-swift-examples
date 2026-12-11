@@ -53,9 +53,13 @@ func cancelOperations(engine: Engine) async throws {
 
   let sceneURL = baseURL.appendingPathComponent("ly.img.templates/templates/cesdk_business_card_1.scene")
   // highlight-cancelOperations-deadline
+  // The engine API stays on the main actor. A child that awaits this function keeps the group's cancellation.
+  @MainActor func loadScene() async throws {
+    try await engine.scene.load(from: sceneURL)
+  }
   let loadedInTime = try await withThrowingTaskGroup(of: Bool.self) { group in
     group.addTask {
-      try await engine.scene.load(from: sceneURL)
+      try await loadScene()
       return true
     }
     group.addTask {

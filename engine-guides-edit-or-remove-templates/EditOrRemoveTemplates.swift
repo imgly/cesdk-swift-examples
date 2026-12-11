@@ -16,7 +16,7 @@ func editOrRemoveTemplates(engine: Engine) async throws {
   let pageHeight = try engine.block.getHeight(page)
 
   // highlight-editOrRemoveTemplates-createSource
-  try engine.asset.addLocalSource(sourceID: "my-templates", applyAsset: { [weak engine] asset in
+  try engine.asset.addLocalSource(sourceID: "my-templates", applyAsset: { @MainActor [weak engine] asset in
     guard let engine, let uri = asset.meta?["uri"],
           let base64Content = uri.split(separator: ",", maxSplits: 1).dropFirst().first
     else { return nil }
@@ -125,7 +125,7 @@ func editOrRemoveTemplates(engine: Engine) async throws {
 }
 
 // highlight-editOrRemoveTemplates-thumbnailHelper
-private func templateThumbnail(engine: Engine, page: DesignBlockID) async throws -> String {
+@MainActor private func templateThumbnail(engine: Engine, page: DesignBlockID) async throws -> String {
   // `targetWidth` bounds the export so the thumbnail stays small.
   let data = try await engine.block.export(page, mimeType: .png, options: ExportOptions(targetWidth: 200))
   return "data:image/png;base64,\(data.base64EncodedString())"

@@ -205,9 +205,9 @@ func conceptsBlocks(engine: Engine) async throws {
 
   // highlight-clipping
   // Control clipping behavior
-  try engine.block.setClipped(graphic, clipped: false)
-  let isClipped = try engine.block.isClipped(graphic)
-  print("Graphic is clipped:", isClipped)
+  try engine.block.setClipped(page, clipped: true)
+  let isClipped = try engine.block.isClipped(page)
+  print("Page is clipped:", isClipped)
   // highlight-clipping
 
   // highlight-block-state

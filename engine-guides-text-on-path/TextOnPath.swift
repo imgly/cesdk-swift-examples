@@ -66,4 +66,31 @@ func textOnPath(engine: Engine) async throws {
   // highlight-textOnPath-readAndClear
 
   try await engine.captureGuide(page, label: "after-clear")
+
+  // highlight-textOnPath-artwork
+  try engine.block.setWidthMode(text, mode: .absolute)
+  try engine.block.setHeightMode(text, mode: .absolute)
+  try engine.block.setWidth(text, value: 360)
+  try engine.block.setHeight(text, value: 80)
+  try engine.block.replaceText(text, text: "WEEKEND NOTES")
+  try engine.block.setTextFontSize(text, fontSize: 28)
+
+  let banner = """
+  {
+    "rows": [{
+      "baseline": [0.1, 0.65, 0.9, 0.65],
+      "artwork": [{
+        "bounds": [0, 0, 1, 1],
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 80'>\
+          <rect width='360' height='80' rx='40' fill='#bef3df'/></svg>"
+      }]
+    }]
+  }
+  """
+  try engine.block.setTextArtwork(text, definition: banner)
+  let currentArtwork = try engine.block.getTextArtwork(text)
+  try engine.block.setTextArtwork(text, definition: nil)
+  // highlight-textOnPath-artwork
+
+  print("Banner applied:", currentArtwork != nil)
 }

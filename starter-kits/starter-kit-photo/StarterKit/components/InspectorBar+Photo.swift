@@ -13,8 +13,10 @@ extension PhotoEditorConfiguration {
 
         InspectorBar.Buttons.editText()
         InspectorBar.Buttons.textPresets()
+        InspectorBar.Buttons.newTextVariation()
         InspectorBar.Buttons.formatText()
         InspectorBar.Buttons.fillStroke()
+        InspectorBar.Buttons.textHighlight()
         InspectorBar.Buttons.textBackground()
         InspectorBar.Buttons.textOnPath()
         InspectorBar.Buttons.crop()

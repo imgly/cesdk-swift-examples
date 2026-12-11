@@ -7,6 +7,8 @@ struct ValueSetsResult {
   let shownName: String
   let defaultName: String
   let shownAccent: Color
+  let holdsName: Bool
+  let holdsAccent: Bool
   let writtenName: String
   let defaultAfterWrite: String
   let cardColor: Color
@@ -67,6 +69,9 @@ func valueSets(engine: Engine) async throws -> ValueSetsResult {
   let defaultName = try engine.variable.get(key: "first_name", target: .defaultValue) // "Ada"
   // A variable that the set has no value for shows its default.
   let shownAccent = try engine.variable.getColor(key: "accent") // the purple default
+  // A set tells which variables it holds its own value for.
+  let holdsName = try engine.variable.has(key: "first_name", target: .valueSet(longNames)) // true
+  let holdsAccent = try engine.variable.has(key: "accent", target: .valueSet(longNames)) // false
   // highlight-valueSets-activateValueSet
 
   // highlight-valueSets-writeThrough
@@ -134,6 +139,8 @@ func valueSets(engine: Engine) async throws -> ValueSetsResult {
     shownName: shownName,
     defaultName: defaultName,
     shownAccent: shownAccent,
+    holdsName: holdsName,
+    holdsAccent: holdsAccent,
     writtenName: writtenName,
     defaultAfterWrite: defaultAfterWrite,
     cardColor: cardColor,

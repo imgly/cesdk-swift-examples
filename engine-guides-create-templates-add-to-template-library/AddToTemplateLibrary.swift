@@ -25,7 +25,7 @@ func addToTemplateLibrary(engine: Engine) async throws {
   // highlight-addToTemplateLibrary-saveArchive
 
   // highlight-addToTemplateLibrary-createSource
-  try engine.asset.addLocalSource(sourceID: "my-templates", applyAsset: { [weak engine] asset in
+  try engine.asset.addLocalSource(sourceID: "my-templates", applyAsset: { @MainActor [weak engine] asset in
     guard let engine, let uri = asset.meta?["uri"], let url = URL(string: uri) else { return nil }
     try await engine.scene.applyTemplate(from: url)
     return nil

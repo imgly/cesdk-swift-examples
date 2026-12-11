@@ -12,7 +12,14 @@ make generateWithLocalUI                              # local IMGLYUI, published
 make downloadNightlyEngine generateWithLocalEngine    # published engine is too old for the UI
 ```
 
-If both fail, build the engine from source with `bindings/apple/generate_xcode_project.py` (see
+`downloadNightlyEngine` fetches the newest nightly, so a branch behind `develop` may not compile against it. Download a
+dated nightly whose commit is in your branch. Copy its link from the run summary of the nightly Apple job:
+`https://ubique.img.ly/develop/xcframework/<DD>/IMGLYEngine-develop-<short sha>.xcframework.zip`. Unzip it to
+`bindings/apple/develop/IMGLYEngine-swift/` as `downloadNightlyEngine` does, then delete the `ModuleCache.noindex` folder of your derived data and run
+`make generateWithLocalEngine` alone. Otherwise Xcode can keep the modules of the old engine and report false
+"ambiguous use" errors. Another `downloadNightlyEngine` replaces it with the newest nightly. A day folder is replaced one month later.
+
+If both `make` commands fail, build the engine from source with `bindings/apple/generate_xcode_project.py` (see
 `bindings/apple/DEVELOPMENT.md`). That project names its schemes differently, such as `showcases-app` instead of
 `CESDK-Showcases`.
 

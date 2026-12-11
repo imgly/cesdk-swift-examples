@@ -16,11 +16,7 @@ struct NotificationsAndDialogsSolution: View {
             dock.items { _ in
               // highlight-notificationsAndDialogs-errorAlert
               Dock.Button(id: "notifications.errorAlert") { context in
-                let error = NSError(
-                  domain: "MyApp",
-                  code: 1,
-                  userInfo: [NSLocalizedDescriptionKey: "Could not save your design."],
-                )
+                let error = EditorError("Could not save your design.")
                 context.eventHandler.send(.showErrorAlert(error))
               } label: { _ in
                 Label("Error", systemImage: "exclamationmark.triangle")

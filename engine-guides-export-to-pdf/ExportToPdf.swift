@@ -130,6 +130,12 @@ func exportToPdf(engine: Engine) async throws {
   try a4Blob.write(to: exportsDirectory.appendingPathComponent("design-a4.pdf"))
   // highlight-exportToPdf-targetSize
 
+  // highlight-exportToPdf-tagged
+  let taggedOptions = ExportOptions(exportPdfWithTags: true)
+  let taggedBlob = try await engine.block.export(scene, mimeType: .pdf, options: taggedOptions)
+  try taggedBlob.write(to: exportsDirectory.appendingPathComponent("design-tagged.pdf"))
+  // highlight-exportToPdf-tagged
+
   // highlight-exportToPdf-coverTime
   // Show each page at 2 seconds, whatever its playback time is.
   for coverPage in try engine.block.find(byType: .page) {

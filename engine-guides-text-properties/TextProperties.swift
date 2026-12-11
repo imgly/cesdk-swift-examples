@@ -57,13 +57,21 @@ func textProperties(engine: Engine) async throws {
 
   // highlight-setTextBackgroundColor
   try engine.block.setTextBackgroundColor(text, color: .rgba(r: 1, g: 0.9, b: 0.3), in: "CE.SDK".range(of: "CE")!)
-  // A fully transparent color removes the background again:
-  // try engine.block.setTextBackgroundColor(text, color: .rgba(r: 0, g: 0, b: 0, a: 0), in: "CE.SDK".range(of: "CE")!)
   // highlight-setTextBackgroundColor
   // highlight-getTextBackgroundColors
   let allBackgroundColors = try engine.block.getTextBackgroundColors(text)
   print("All unique background colors: \(allBackgroundColors)")
   // highlight-getTextBackgroundColors
+  // highlight-setTextBackgroundColorEnabled
+  try engine.block.setTextBackgroundColorEnabled(text, enabled: false, in: "CE.SDK".range(of: "CE")!)
+  // highlight-setTextBackgroundColorEnabled
+  // highlight-getTextBackgroundColorEnabled
+  let backgroundEnabled = try engine.block.getTextBackgroundColorEnabled(text, in: "CE.SDK".range(of: "CE")!)
+  print("Background states of \"CE\": \(backgroundEnabled)") // [false]
+  // highlight-getTextBackgroundColorEnabled
+  // highlight-setTextBackgroundColorEnabled-on
+  try engine.block.setTextBackgroundColorEnabled(text, enabled: true, in: "CE.SDK".range(of: "CE")!)
+  // highlight-setTextBackgroundColorEnabled-on
 
   // highlight-textBackground-geometry
   try engine.block.setFloat(text, property: "text/backgroundPadding/left", value: 4)
