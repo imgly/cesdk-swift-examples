@@ -36,15 +36,22 @@ struct CallbacksEditorSolution: View {
               "ly.img.page.presets", "ly.img.text", "ly.img.text.styles", "ly.img.text.curves",
               "ly.img.text.components", "ly.img.image",
             ]
-            try await withThrowingTaskGroup(of: String.self) { group in
-              for id in sourceIDs {
-                group.addTask {
-                  try await engine.asset.addLocalAssetSourceFromJSON(
-                    baseURL.appendingPathComponent(id).appendingPathComponent("content.json"),
-                  )
-                }
+            // Main-actor tasks, because the engine stays on the main actor. The loads overlap at their awaits.
+            let loads = sourceIDs.map { id in
+              Task { @MainActor in
+                try await engine.asset.addLocalAssetSourceFromJSON(
+                  baseURL.appendingPathComponent(id).appendingPathComponent("content.json"),
+                )
               }
-              for try await _ in group {}
+            }
+            // The loads are unstructured tasks, so they get the cancel of the caller only from this handler.
+            try await withTaskCancellationHandler {
+              defer { loads.forEach { $0.cancel() } }
+              for load in loads {
+                _ = try await load.value
+              }
+            } onCancel: {
+              loads.forEach { $0.cancel() }
             }
             try engine.asset.addLocalSource(
               sourceID: "ly.img.image.upload",
@@ -62,14 +69,18 @@ struct CallbacksEditorSolution: View {
                 throw CallbackError.noScene
               }
               let mimeType: MIMEType = .pdf
-              let data = try await mainEngine.block.export(scene, mimeType: mimeType) { backgroundEngine in
-                // Modify state of the background engine for export without affecting
-                // the main engine that renders the preview on the canvas
-                try backgroundEngine.scene.getPages().forEach {
-                  try backgroundEngine.block.setScopeEnabled($0, key: "layer/visibility", enabled: true)
-                  try backgroundEngine.block.setVisible($0, visible: true)
-                }
-              }
+              let data = try await mainEngine.block.export(
+                scene,
+                mimeType: mimeType,
+                onPreExportWorker: { (backgroundEngine: isolated EngineActor) in
+                  // Modify state of the background engine for export without affecting
+                  // the main engine that renders the preview on the canvas
+                  try backgroundEngine.scene.getPages().forEach {
+                    try backgroundEngine.block.setScopeEnabled($0, key: "layer/visibility", enabled: true)
+                    try backgroundEngine.block.setVisible($0, visible: true)
+                  }
+                },
+              )
               return (data, mimeType)
             }
 
@@ -80,10 +91,14 @@ struct CallbacksEditorSolution: View {
               }
               eventHandler.send(.exportProgress(.relative(.zero)))
               let mimeType: MIMEType = .mp4
-              let stream = try await mainEngine.block.exportVideo(page, mimeType: mimeType) { backgroundEngine in
-                // Modify state of the background engine for export without affecting
-                // the main engine that renders the preview on the canvas
-              }
+              let stream = try await mainEngine.block.exportVideo(
+                page,
+                mimeType: mimeType,
+                onPreExportWorker: { (_: isolated EngineActor) in
+                  // Modify state of the background engine for export without affecting
+                  // the main engine that renders the preview on the canvas
+                },
+              )
               for try await export in stream {
                 try Task.checkCancellation()
                 switch export {

@@ -40,19 +40,12 @@ extension PhotobookEditorConfiguration {
     guard let baseURL = URL(string: basePath) else { return }
     // highlight-starter-kit-on-load-asset-sources
     let sourceIDs = ["ly.img.filter", "ly.img.effect", "ly.img.blur", "ly.img.typeface", "ly.img.crop.presets"]
-    try await withThrowingTaskGroup(of: Void.self) { group in
-      for id in sourceIDs {
-        group.addTask {
-          _ = try await engine.asset.addLocalAssetSourceFromJSON(
-            baseURL.appendingPathComponent(id).appendingPathComponent("content.json"),
-          )
-        }
-      }
-      group.addTask {
-        try await engine.loadLayouts(content: store.content, format: store.session.format)
-      }
-      try await group.waitForAll()
+    for id in sourceIDs {
+      _ = try await engine.asset.addLocalAssetSourceFromJSON(
+        baseURL.appendingPathComponent(id).appendingPathComponent("content.json"),
+      )
     }
+    try await engine.loadLayouts(content: store.content, format: store.session.format)
 
     try engine.asset.addLocalSource(
       sourceID: "ly.img.image.upload",
