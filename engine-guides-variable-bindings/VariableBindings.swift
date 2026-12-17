@@ -13,9 +13,21 @@ struct VariableBindingsResult {
   let boundWriteErrorCode: EngineErrorCode?
   let detachedCornerRadius: Float
   let boundCornerRadius: Float
+  let alphaVariableType: VariableType?
+  let wholeColorAlphaBinding: String?
+  let splitCardColor: Color
+  let splitBindings: [String]
+  let ownOpacityColorBinding: String?
+  let ownOpacity: Float
+  let restoredOpacity: Float
   let renamedBinding: String?
   let renamedText: String
   let renameErrorCodes: [EngineErrorCode?]
+  let card: DesignBlockID
+  let accentUses: [VariableUse]
+  let movedBinding: String?
+  let detachedBinding: String?
+  let detachedCardColor: Color
   let typeMismatchErrorCode: EngineErrorCode?
   let bindingTypeErrorCode: EngineErrorCode?
 }
@@ -144,6 +156,40 @@ func variableBindings(engine: Engine) async throws -> VariableBindingsResult {
   let boundCornerRadius = try engine.block.getFloat(cardShape, property: "shape/rect/cornerRadiusTL") // 60
   // highlight-variableBindings-removeBinding
 
+  // highlight-variableBindings-bindOpacity
+  // The alpha of each color is a number property of its own
+  let alphaVariableType = try engine.block.getBindableVariableType(
+    cardFill,
+    property: "fill/color/value/alpha",
+  ) // .number
+  // While "accent" sets the whole color, the alpha reads "accent" too
+  let wholeColorAlphaBinding = try engine.block.getVariableBinding(
+    cardFill,
+    property: "fill/color/value/alpha",
+  ) // "accent"
+
+  // The color follows "accent", and the opacity follows "cardOpacity"
+  try engine.variable.set(key: "cardOpacity", number: 0.8)
+  try engine.block.setVariableBinding(cardFill, property: "fill/color/value/alpha", key: "cardOpacity")
+  let splitCardColor: Color = try engine.block.getColor(cardFill, property: "fill/color/value") // alpha 0.8
+  // ["fill/color/value", "fill/color/value/alpha"]
+  let splitBindings = try engine.block.findAllVariableBindings(cardFill)
+  print(alphaVariableType == .number, wholeColorAlphaBinding ?? "nil", splitCardColor, splitBindings)
+  // highlight-variableBindings-bindOpacity
+
+  // highlight-variableBindings-ownOpacity
+  // The color stays bound, and the fill keeps 0.8 as its own opacity
+  try engine.block.removeVariableBinding(cardFill, property: "fill/color/value/alpha")
+  try engine.block.setFloat(cardFill, property: "fill/color/value/alpha", value: 0.6)
+  let ownOpacityColorBinding = try engine.block.getVariableBinding(cardFill, property: "fill/color/value") // "accent"
+  let ownOpacity = try engine.block.getFloat(cardFill, property: "fill/color/value/alpha") // 0.6
+
+  // With the alpha bound to "accent", "accent" sets the whole color again
+  try engine.block.setVariableBinding(cardFill, property: "fill/color/value/alpha", key: "accent")
+  let restoredOpacity = try engine.block.getFloat(cardFill, property: "fill/color/value/alpha") // 1
+  print(ownOpacityColorBinding ?? "nil", ownOpacity, restoredOpacity)
+  // highlight-variableBindings-ownOpacity
+
   // highlight-variableBindings-rename
   // Bindings and {{tokens}} in text follow the new name
   try engine.variable.rename(key: "accent", to: "brand/accent")
@@ -164,6 +210,28 @@ func variableBindings(engine: Engine) async throws -> VariableBindingsResult {
     }
   }
   // highlight-variableBindings-renameErrors
+
+  // highlight-variableBindings-findUses
+  // Each binding and each {{token}} of a variable, with the blocks that show it
+  let accentUses = engine.variable.findAllUses(variable: "brand/accent")
+  for use in accentUses {
+    print(use.kind, use.property, use.designBlocks) // binding "fill/color/value" [card]
+  }
+  // highlight-variableBindings-findUses
+
+  // highlight-variableBindings-moveUses
+  // The uses that take a color move to the new variable
+  try engine.variable.set(key: "brand/primary", color: .rgba(r: 0.93, g: 0.35, b: 0.2, a: 1))
+  try engine.variable.moveUses(key: "brand/accent", to: "brand/primary")
+  let movedBinding = try engine.block.getVariableBinding(cardFill, property: "fill/color/value") // "brand/primary"
+  // highlight-variableBindings-moveUses
+
+  // highlight-variableBindings-detachUses
+  // The card keeps the color it shows and no longer follows the variable
+  try engine.variable.detachUses(key: "brand/primary")
+  let detachedBinding = try engine.block.getVariableBinding(cardFill, property: "fill/color/value") // nil
+  let detachedCardColor: Color = try engine.block.getColor(cardFill, property: "fill/color/value")
+  // highlight-variableBindings-detachUses
 
   // highlight-variableBindings-typeErrors
   var typeMismatchErrorCode: EngineErrorCode?
@@ -199,9 +267,21 @@ func variableBindings(engine: Engine) async throws -> VariableBindingsResult {
     boundWriteErrorCode: boundWriteErrorCode,
     detachedCornerRadius: detachedCornerRadius,
     boundCornerRadius: boundCornerRadius,
+    alphaVariableType: alphaVariableType,
+    wholeColorAlphaBinding: wholeColorAlphaBinding,
+    splitCardColor: splitCardColor,
+    splitBindings: splitBindings,
+    ownOpacityColorBinding: ownOpacityColorBinding,
+    ownOpacity: ownOpacity,
+    restoredOpacity: restoredOpacity,
     renamedBinding: renamedBinding,
     renamedText: renamedText,
     renameErrorCodes: renameErrorCodes,
+    card: card,
+    accentUses: accentUses,
+    movedBinding: movedBinding,
+    detachedBinding: detachedBinding,
+    detachedCardColor: detachedCardColor,
     typeMismatchErrorCode: typeMismatchErrorCode,
     bindingTypeErrorCode: bindingTypeErrorCode,
   )

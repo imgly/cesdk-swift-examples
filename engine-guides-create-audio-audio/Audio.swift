@@ -58,6 +58,14 @@ func audio(engine: Engine) async throws {
   // Append each extracted block to the scene hierarchy in your app where you want it to play.
   // highlight-audio-extractAll
 
+  // highlight-audio-separate
+  let separatedAudio = try engine.block.separateAudio(
+    videoBlock,
+    options: SeparateAudioOptions(name: "Voice"),
+  )
+  print("Separated \(separatedAudio.count) audio block(s); the clip is muted")
+  // highlight-audio-separate
+
   // highlight-audio-trackInfo
   let trackCount = try engine.block.getAudioTrackCountFromVideo(videoFill)
   print("Video contains \(trackCount) audio track(s)")

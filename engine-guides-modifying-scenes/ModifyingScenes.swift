@@ -75,10 +75,9 @@ func modifyingScenes(engine: Engine) async throws {
   // highlight-load-scene
 
   // highlight-event-subscriptions
-  let zoomTask = Task {
-    for await _ in engine.scene.onZoomLevelChanged {
-      let zoom = try engine.scene.getZoom()
-      print("Zoom changed: \(zoom)")
+  let cameraTask = Task {
+    for await camera in engine.scene.onCameraChanged {
+      print("Camera changed, zoom level: \(camera.zoomLevel)")
     }
   }
 
@@ -88,7 +87,7 @@ func modifyingScenes(engine: Engine) async throws {
     }
   }
 
-  zoomTask.cancel()
+  cameraTask.cancel()
   activeTask.cancel()
   // highlight-event-subscriptions
 }

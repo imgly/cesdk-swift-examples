@@ -103,6 +103,21 @@ func setZoomLevel(engine: Engine) async throws {
   try engine.scene.setCameraPosition(scene, position: CGPoint(x: 400, y: 300))
   // highlight-setZoomLevel-cameraPosition
 
+  // highlight-setZoomLevel-setCameraView
+  let result = try await engine.scene.setCameraView(
+    scene,
+    target: CameraTarget(centerOn: page, zoomLevel: 1.5),
+  )
+  print("Camera move: \(result)")
+  // highlight-setZoomLevel-setCameraView
+
+  // highlight-setZoomLevel-getCameraState
+  let camera = try engine.scene.getCameraState(scene)
+  print("Scale: \(camera.scale), translation: \(camera.translation)")
+  let scrollableRect = try engine.scene.getScrollableRect(scene)
+  print("Scrollable rect: \(String(describing: scrollableRect))")
+  // highlight-setZoomLevel-getCameraState
+
   // highlight-setZoomLevel-visibleRect
   let visibleRect = try engine.scene.getVisibleRect(scene)
   print("Visible rect: \(visibleRect)")
@@ -134,14 +149,13 @@ func setZoomLevel(engine: Engine) async throws {
   // highlight-setZoomLevel-safeArea
 
   // highlight-setZoomLevel-subscribe
-  let zoomTask = Task {
-    for await _ in engine.scene.onZoomLevelChanged {
-      let zoom = try engine.scene.getZoom()
-      print("Zoom level changed: \(zoom)")
+  let cameraTask = Task {
+    for await camera in engine.scene.onCameraChanged {
+      print("Zoom level: \(camera.zoomLevel), visible rect: \(camera.visibleRect)")
     }
   }
 
   try engine.scene.setZoom(2.0)
-  zoomTask.cancel()
+  cameraTask.cancel()
   // highlight-setZoomLevel-subscribe
 }

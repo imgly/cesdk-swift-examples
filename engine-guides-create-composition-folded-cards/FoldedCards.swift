@@ -117,6 +117,12 @@ func foldedCards(engine: Engine) async throws {
   try engine.block.resizeContentAware([outside, inside], width: 215.9, height: 139.7)
   let titleOwner = try engine.block.getOwningPageSlice(title)
   print("The title stays on the front:", titleOwner == front)
+  // Pass the size of one panel: the height of US Letter. Each panel keeps its width, so the flap stays narrower.
+  try engine.block.resizePageSlicesContentAware([leafletOutside, leafletInside], height: 215.9)
+  if let flap = try engine.block.getPageSlices(leafletOutside).first {
+    let flapWidth = try engine.block.getWidth(flap)
+    print("The flap keeps its width:", flapWidth)
+  }
   // highlight-foldedCards-resizeFormat
 
   // highlight-foldedCards-export

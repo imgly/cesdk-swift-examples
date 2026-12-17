@@ -88,5 +88,30 @@ func textEffects(engine: Engine) async throws {
   print("Stroke position is center:", strokePosition == .center)
   // highlight-textEffects-readStroke
 
+  // highlight-textEffects-strokeRange
+  // Outline only the word "Bold"
+  let rangeText = try engine.block.create(.text)
+  let rangeString = "Bold Outline"
+  try engine.block.replaceText(rangeText, text: rangeString)
+  try engine.block.setTextFontSize(rangeText, fontSize: 90)
+  try engine.block.setWidthMode(rangeText, mode: .auto)
+  try engine.block.setHeightMode(rangeText, mode: .auto)
+  try engine.block.setPositionX(rangeText, value: 50)
+  try engine.block.setPositionY(rangeText, value: 380)
+  try engine.block.appendChild(to: page, child: rangeText)
+
+  guard let boldRange = rangeString.range(of: "Bold") else { return }
+  try engine.block.setTextStrokeEnabled(rangeText, enabled: true, in: boldRange)
+  try engine.block.setTextStrokeColor(rangeText, color: .rgba(r: 0.9, g: 0.2, b: 0.2, a: 1.0), in: boldRange)
+  try engine.block.setTextStrokeWidth(rangeText, width: 4, in: boldRange)
+
+  // The getters return the distinct values in a range
+  let strokeStates = try engine.block.getTextStrokeEnabled(rangeText)
+  let rangeStrokeColors = try engine.block.getTextStrokeColors(rangeText, in: boldRange)
+  let rangeStrokeWidths = try engine.block.getTextStrokeWidths(rangeText, in: boldRange)
+  print("Stroke states:", strokeStates) // [true, false]
+  print("Range stroke colors:", rangeStrokeColors, "widths:", rangeStrokeWidths)
+  // highlight-textEffects-strokeRange
+
   try await engine.captureGuide(page, label: "hero")
 }
