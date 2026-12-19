@@ -13,9 +13,9 @@ extension PhotoEditorConfiguration {
           .applyForceCrop(
             to: page,
             with: [
-              ForceCropPreset(sourceID: "ly.img.crop.presets", presetID: "aspect-ratio-1-1"),
-              ForceCropPreset(sourceID: "ly.img.crop.presets", presetID: "aspect-ratio-16-9"),
-              ForceCropPreset(sourceID: "ly.img.crop.presets", presetID: "aspect-ratio-9-16"),
+              ForceCropPreset(sourceID: "ly.img.crop.presets", presetID: "ly.img.crop.presets.fixed-ratio.1_1"),
+              ForceCropPreset(sourceID: "ly.img.crop.presets", presetID: "ly.img.crop.presets.fixed-ratio.16_9"),
+              ForceCropPreset(sourceID: "ly.img.crop.presets", presetID: "ly.img.crop.presets.fixed-ratio.9_16"),
             ],
             mode: .ifNeeded,
           ),

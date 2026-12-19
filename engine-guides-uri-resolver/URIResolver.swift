@@ -47,7 +47,7 @@ func uriResolver(engine: Engine) async throws {
   let requestSignedURL: @Sendable (String) async throws -> URL = { absoluteURI in
     URL(string: absoluteURI)!
   }
-  try engine.editor.setURIResolverAsync { [weak engine] uri in
+  try engine.editor.setURIResolverAsync { @MainActor [weak engine] uri in
     guard let engine else { throw URLError(.cancelled) }
     let absoluteURI = await engine.editor.defaultURIResolver(relativePath: uri)
     guard uri.contains("/protected/") else { return URL(string: absoluteURI)! }

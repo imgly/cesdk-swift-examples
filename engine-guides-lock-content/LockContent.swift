@@ -3,6 +3,8 @@ import IMGLYEngine
 
 @MainActor
 func lockContent(engine: Engine) async throws {
+  try lockSpreadStructure(engine: engine)
+
   let baseURL = try engine.guidesBaseURL
   let sampleImage1 = baseURL.appendingPathComponent("ly.img.image/images/sample_1.jpg")
   let sampleImage2 = baseURL.appendingPathComponent("ly.img.image/images/sample_2.jpg")
@@ -121,4 +123,47 @@ func lockContent(engine: Engine) async throws {
   print("Global text/edit is .defer:", textEditGlobal == .defer) // true
   print("Block-level text/edit enabled:", textEditEnabled) // true
   // highlight-lockContent-checkPermissions
+}
+
+@MainActor
+private func lockSpreadStructure(engine: Engine) throws {
+  let previousRole = try engine.editor.getRole()
+  let previousScopes = try engine.editor.findAllScopes().map { scope in
+    (scope, try engine.editor.getGlobalScope(key: scope))
+  }
+  let previousSelectionMode = try engine.editor.getSettingEnum("doubleClickSelectionMode")
+
+  let demonstration = Result {
+    // highlight-lockContent-spreadStructure
+    try engine.editor.setRole("Creator")
+    let scene = try engine.scene.create()
+    let spread = try engine.block.create(.page)
+    try engine.block.appendChild(to: scene, child: spread)
+    for _ in 0 ..< 2 {
+      let slice = try engine.block.create(.pageSlice)
+      try engine.block.setWidth(slice, value: 200)
+      try engine.block.setHeight(slice, value: 300)
+      try engine.block.setScopeEnabled(slice, key: "editor/add", enabled: true)
+      try engine.block.appendChild(to: spread, child: slice)
+    }
+
+    for scope in ["spread/pageCount", "layer/move"] {
+      try engine.block.setScopeEnabled(spread, key: scope, enabled: false)
+    }
+
+    try engine.editor.setRole("Adopter")
+    let slice = try engine.block.getChildren(spread)[0]
+    let canDeleteSlice = try engine.block.isAllowedByScope(slice, key: "lifecycle/destroy")
+    let canReorderSpread = try engine.block.isAllowedByScope(spread, key: "layer/move")
+    print("Can delete page slice:", canDeleteSlice) // false
+    print("Can reorder spread in book:", canReorderSpread) // false
+    // highlight-lockContent-spreadStructure
+  }
+
+  try engine.editor.setRole(previousRole)
+  for (scope, state) in previousScopes {
+    try engine.editor.setGlobalScope(key: scope, value: state)
+  }
+  try engine.editor.setSettingEnum("doubleClickSelectionMode", value: previousSelectionMode)
+  try demonstration.get()
 }

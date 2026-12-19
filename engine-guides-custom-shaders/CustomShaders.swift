@@ -242,6 +242,38 @@ private enum CustomShadersGuide {
 
   // highlight-customShaders-remove
 
+  // highlight-customShaders-parameters
+  static func attachTint(engine: Engine, effect: DesignBlockID) throws {
+    let source = """
+    void mainImage(out vec4 color, in vec2 fragCoord) {
+      vec4 image = texture(iChannel0, fragCoord / iResolution.xy);
+      vec3 tinted = mode == 0 ? image.rgb * tint.rgb : mix(image.rgb, tint.rgb, 0.5);
+      color = vec4(mix(image.rgb, tinted, strength), image.a);
+    }
+    """
+    try engine.block.registerCustomShaderProgram("example/tint", definition: CustomShaderProgramDefinition(
+      passes: [CustomShaderPassDefinition(
+        name: "Image",
+        source: source,
+        channels: [CustomShaderChannelDefinition(source: .effectInput)],
+      )],
+      parameters: [
+        .float(name: "strength", label: ["en": "Strength", "de": "Stärke"],
+               defaultValue: 0.5, minimum: 0, maximum: 1),
+        .enumeration(name: "mode", label: ["en": "Mode", "de": "Modus"], options: [
+          CustomShaderParameterOption(value: "multiply", label: ["en": "Multiply", "de": "Multiplizieren"]),
+          CustomShaderParameterOption(value: "mix", label: ["en": "Mix", "de": "Mischen"]),
+        ], defaultValue: "multiply"),
+        .color(name: "tint", label: ["en": "Tint", "de": "Farbton"], red: 1, green: 0.6, blue: 0.2),
+      ],
+    ))
+    try engine.block.setCustomShaderProgram(effect, id: "example/tint")
+    try engine.block.setFloat(effect, property: "effect/custom_shader/parameter/float/strength", value: 0.8)
+    try engine.block.setEnum(effect, property: "effect/custom_shader/parameter/enum/mode", value: "mix")
+  }
+
+  // highlight-customShaders-parameters
+
   static func graphic(
     engine: Engine, parent: DesignBlockID, x: Float, y: Float, width: Float, height: Float,
   ) throws -> DesignBlockID {

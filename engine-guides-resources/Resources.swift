@@ -80,6 +80,15 @@ func resources(engine: Engine) async throws {
   }
   // highlight-resources-findMediaURIs
 
+  // highlight-resources-findAllResourceURIs
+  let oldBase = "https://staging.example.com/"
+  let newBase = "https://cdn.example.com/"
+  for uri in try engine.editor.findAllResourceURIs() where uri.absoluteString.hasPrefix(oldBase) {
+    let path = uri.absoluteString.dropFirst(oldBase.count)
+    try engine.editor.relocateResource(currentURL: uri, relocatedURL: URL(string: newBase + path)!)
+  }
+  // highlight-resources-findAllResourceURIs
+
   // highlight-resources-findUnusedBlocks
   // List blocks that are not attached to any scene and free their memory before saving.
   let unusedBlocks = engine.block.findAllUnused()
@@ -117,3 +126,22 @@ func resources(engine: Engine) async throws {
   print("Saved scene (\(sceneString.count) characters)")
   // highlight-resources-persistTransient
 }
+
+// highlight-resources-awaitDrawn
+// Wait until the canvas draws a page with all of its content loaded,
+// for example before you read drawn state or export thumbnails.
+@MainActor
+func awaitPageDrawn(engine: Engine, page: DesignBlockID) async throws -> Bool {
+  // Only a frame that the canvas draws ends the wait, so cancel the task
+  // when no canvas draws the engine. The cancel makes the call throw.
+  let wait = Task { try await engine.block.awaitDrawn(page) }
+  let timeout = Task {
+    try await Task.sleep(nanoseconds: 10_000_000_000)
+    wait.cancel()
+  }
+  defer { timeout.cancel() }
+  // false means the frame did not draw the page, for example because the viewport culls it.
+  return try await wait.value
+}
+
+// highlight-resources-awaitDrawn
