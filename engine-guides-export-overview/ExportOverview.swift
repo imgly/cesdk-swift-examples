@@ -144,4 +144,17 @@ func exportOverview(engine: Engine) async throws {
     print("Available memory: \(availableMemory) bytes")
   }
   // highlight-exportOverview-checkLimits
+
+  // highlight-exportOverview-offMainThread
+  let actorEngine = try await EngineActor(license: secrets.licenseKey)
+  let offMainBlob = try await actorEngine.run { actor in
+    let scene = try actor.scene.create()
+    let page = try actor.block.create(.page)
+    try actor.block.setWidth(page, value: 800)
+    try actor.block.setHeight(page, value: 600)
+    try actor.block.appendChild(to: scene, child: page)
+    return try await actor.block.export(page, mimeType: .png)
+  }
+  try offMainBlob.write(to: exportsDirectory.appendingPathComponent("design.actor.png"))
+  // highlight-exportOverview-offMainThread
 }

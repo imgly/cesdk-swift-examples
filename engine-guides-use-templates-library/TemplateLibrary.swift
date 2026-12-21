@@ -20,7 +20,7 @@ func templateLibrary(engine: Engine) async throws {
   // Register a local template source. The `applyAsset` callback runs when a
   // template is selected: it reads the scene URL from the asset's metadata and
   // applies it to the current scene, keeping the current page dimensions.
-  try engine.asset.addLocalSource(sourceID: "my.custom.templates", applyAsset: { [weak engine] asset in
+  try engine.asset.addLocalSource(sourceID: "my.custom.templates", applyAsset: { @MainActor [weak engine] asset in
     guard let engine, let uri = asset.meta?["uri"], let sceneURL = URL(string: uri) else {
       return nil
     }

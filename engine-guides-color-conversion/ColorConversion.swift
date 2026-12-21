@@ -38,6 +38,8 @@ func colorConversion(engine: Engine) async throws {
     print("CMYK: c=\(c), m=\(m), y=\(y), k=\(k), tint=\(tint)")
   case let .spot(name, tint, externalReference):
     print("Spot: name=\(name), tint=\(tint), ref=\(externalReference)")
+  case let .gray(gray, tint):
+    print("Gray: gray=\(gray), tint=\(tint)")
   @unknown default:
     print("Unknown color space")
   }

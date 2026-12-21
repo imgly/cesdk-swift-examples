@@ -31,15 +31,22 @@ struct ForceCropSolution: View {
               "ly.img.page.presets", "ly.img.text", "ly.img.text.styles", "ly.img.text.curves",
               "ly.img.text.components", "ly.img.image",
             ]
-            try await withThrowingTaskGroup(of: String.self) { group in
-              for id in sourceIDs {
-                group.addTask {
-                  try await engine.asset.addLocalAssetSourceFromJSON(
-                    baseURL.appendingPathComponent(id).appendingPathComponent("content.json"),
-                  )
-                }
+            // Main-actor tasks, because the engine stays on the main actor. The loads overlap at their awaits.
+            let loads = sourceIDs.map { id in
+              Task { @MainActor in
+                try await engine.asset.addLocalAssetSourceFromJSON(
+                  baseURL.appendingPathComponent(id).appendingPathComponent("content.json"),
+                )
               }
-              for try await _ in group {}
+            }
+            // The loads are unstructured tasks, so they get the cancel of the caller only from this handler.
+            try await withTaskCancellationHandler {
+              defer { loads.forEach { $0.cancel() } }
+              for load in loads {
+                _ = try await load.value
+              }
+            } onCancel: {
+              loads.forEach { $0.cancel() }
             }
             try engine.asset.addLocalSource(
               sourceID: "ly.img.image.upload",
@@ -57,9 +64,9 @@ struct ForceCropSolution: View {
             context.eventHandler.send(.applyForceCrop(
               to: page,
               with: [
-                ForceCropPreset(sourceID: sourceID, presetID: "aspect-ratio-1-1"),
-                ForceCropPreset(sourceID: sourceID, presetID: "aspect-ratio-16-9"),
-                ForceCropPreset(sourceID: sourceID, presetID: "aspect-ratio-9-16"),
+                ForceCropPreset(sourceID: sourceID, presetID: "ly.img.crop.presets.fixed-ratio.1_1"),
+                ForceCropPreset(sourceID: sourceID, presetID: "ly.img.crop.presets.fixed-ratio.16_9"),
+                ForceCropPreset(sourceID: sourceID, presetID: "ly.img.crop.presets.fixed-ratio.9_16"),
               ],
               mode: .ifNeeded,
             ))
